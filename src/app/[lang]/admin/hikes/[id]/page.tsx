@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import ParticipantManager from '@/components/admin/ParticipantManager'
 import WhatsAppGroupCompare from '@/components/admin/WhatsAppGroupCompare'
+import EventChat from '@/components/generalEvents/EventChat'
 import PickupLocationsMap from '@/components/admin/PickupLocationsMapWrapper'
 import HikeEditForm from '@/components/admin/HikeEditForm'
 import PhotoUploader from '@/components/admin/PhotoUploader'
@@ -111,6 +112,11 @@ export default async function AdminHikePage({ params }: { params: Promise<{ lang
               statusLabels={da.status as Record<string, string>}
               dict={{ ...d.admin.whatsappCompare, copyPhone: da.copyPhone, phoneCopied: da.phoneCopied, openWhatsApp: da.openWhatsApp }}
             />
+          </div>
+
+          <div className="mt-8">
+            <EventChat eventId={hike.id} userId={session?.user?.id ?? null} isAdmin lang={lang} locale={d.locale}
+              dict={{ ...d.events.chat, title: d.events.chat.titleHike }} />
           </div>
 
           <div className="mt-8">

@@ -12,6 +12,7 @@ import { PaymentInstructions, PriceSummary } from '@/components/events/EventPaym
 import PhotoGallery from '@/components/hikes/PhotoGallery'
 import GpxSection from '@/components/hikes/GpxSection'
 import EssentialsSection from '@/components/hikes/EssentialsSection'
+import EventChat from '@/components/generalEvents/EventChat'
 import { HikeCampingBox, HikeAccommodationBox } from '@/components/hikes/HikeStayDetails'
 import { Calendar, Users, Clock, Tent, Hotel, DollarSign, Mountain, ExternalLink, Navigation, Car } from 'lucide-react'
 import { getDictionary, hasLocale } from '@/lib/i18n'
@@ -229,6 +230,16 @@ export default async function HikeDetailPage({ params, searchParams }: {
           )}
 
           <EssentialsSection items={hike.essentials} title={dd.essentialsTitle} />
+          <EventChat
+            // A new key when the viewer signs up or leaves, so the chat loads again with their access.
+            key={userParticipation?.status ?? 'none'}
+            eventId={hike.id}
+            userId={session?.user?.id ?? null}
+            isAdmin={isAdmin}
+            lang={lang}
+            locale={d.locale}
+            dict={{ ...d.events.chat, title: d.events.chat.titleHike }}
+          />
         </div>
 
         {/* Route — mobile order last, desktop left column (unchanged position) */}

@@ -4,7 +4,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { CHAT_MAX_LENGTH, canUseChat, chatClosesAt, chatPage, findChatEvent, isChatOpen, isChatOrganiser, sentInLastMinute } from '@/lib/eventChat'
 
-// A general event's chat (see lib/eventChat.ts).
+// The chat of an event of any type: hike, via ferrata or general event (see lib/eventChat.ts).
 // GET ?before=<message id>: a page of messages (the newest without `before`), for those taking part.
 // POST { body }: write a message while the chat is open; admins and the event's member organiser write as the organisers.
 

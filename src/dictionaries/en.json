@@ -1109,9 +1109,11 @@
     },
     "chat": {
       "title": "Event chat",
+      "titleHike": "Hike chat",
+      "titleViaFerrata": "Via ferrata chat",
       "closedOn": "Closed",
       "openUntil": "Open until {when}",
-      "empty": "No messages yet — say hi, ask about the event, find a ride.",
+      "empty": "No messages yet — say hi, ask a question, find a ride.",
       "emptyClosed": "No messages.",
       "earlier": "↑ Show earlier messages",
       "loading": "Loading…",

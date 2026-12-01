@@ -1109,9 +1109,11 @@
     },
     "chat": {
       "title": "Chatul evenimentului",
+      "titleHike": "Chatul drumeției",
+      "titleViaFerrata": "Chatul via ferrata",
       "closedOn": "Închis",
       "openUntil": "Deschis până {when}",
-      "empty": "Niciun mesaj încă — salută, întreabă despre eveniment, găsește o mașină.",
+      "empty": "Niciun mesaj încă — salută, pune o întrebare, găsește o mașină.",
       "emptyClosed": "Niciun mesaj.",
       "earlier": "↑ Mesaje mai vechi",
       "loading": "Se încarcă…",

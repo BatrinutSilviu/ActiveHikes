@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { apiFetch } from '@/lib/net'
 
-// A general event's chat (api/events/[id]/chat): the newest page of messages, refreshed every few
+// The chat of an event of any type (hike, via ferrata or general event) (api/events/[id]/chat): the newest page of messages, refreshed every few
 // seconds while it's open; older pages load when the reader asks. Participants and organisers write.
 
 const POLL_MS = 5000

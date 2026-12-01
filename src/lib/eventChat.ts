@@ -3,7 +3,7 @@ import type { Session } from 'next-auth'
 import { prisma } from '@/lib/db'
 import { eventEndsAt } from '@/lib/dates'
 
-// The chat of a general event (see EventChatMessage): who may read and write it, and when it's open.
+// The chat of an event of any type — hike, via ferrata or general event (see EventChatMessage): who may read and write it, and when it's open.
 // Open from when the event is created (drafts included) until a day after it ends; a draft's chat is the
 // organisers' only, since nobody else can see the event yet.
 // Its participants (signed up, waiting or confirmed — not rejected) and the organisers take part: the
@@ -28,7 +28,7 @@ type ChatEvent = {
 
 export async function findChatEvent(id: string): Promise<ChatEvent | null> {
   return prisma.hike.findFirst({
-    where: { id, type: 'event' },
+    where: { id },
     select: { id: true, type: true, status: true, date: true, endDate: true, meetingTime: true, durationHours: true, byMember: true, createdById: true },
   })
 }

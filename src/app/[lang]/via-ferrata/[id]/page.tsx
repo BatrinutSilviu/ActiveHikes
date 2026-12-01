@@ -10,6 +10,7 @@ import ParticipantsLine from '@/components/events/ParticipantsLine'
 import { AdminPreviewBar, CarpoolLink, EventHero, InfoCard, WhatsAppGroupLink } from '@/components/events/EventDetail'
 import { PaymentInstructions, PriceSummary } from '@/components/events/EventPayment'
 import EssentialsSection from '@/components/hikes/EssentialsSection'
+import EventChat from '@/components/generalEvents/EventChat'
 import DocumentsSection from '@/components/viaFerrata/DocumentsSection'
 import DocumentUploadsSection from '@/components/viaFerrata/DocumentUploadsSection'
 import { Calendar, Users, Clock, DollarSign, Car, Navigation, Layers } from 'lucide-react'
@@ -177,6 +178,16 @@ export default async function ViaFerrataDetailPage({ params, searchParams }: {
               dict={dd.documentUploads}
             />
           )}
+          <EventChat
+            // A new key when the viewer signs up or leaves, so the chat loads again with their access.
+            key={userParticipation?.status ?? 'none'}
+            eventId={viaFerrata.id}
+            userId={session?.user?.id ?? null}
+            isAdmin={isAdmin}
+            lang={lang}
+            locale={d.locale}
+            dict={{ ...d.events.chat, title: d.events.chat.titleViaFerrata }}
+          />
         </div>
 
         <div className="order-3 lg:col-start-3 lg:row-start-2 self-start space-y-4">

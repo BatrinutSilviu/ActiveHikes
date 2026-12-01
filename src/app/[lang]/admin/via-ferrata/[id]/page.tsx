@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db'
 import { notFound } from 'next/navigation'
 import ParticipantManager from '@/components/admin/ParticipantManager'
 import WhatsAppGroupCompare from '@/components/admin/WhatsAppGroupCompare'
+import EventChat from '@/components/generalEvents/EventChat'
 import ViaFerrataEditForm from '@/components/admin/ViaFerrataEditForm'
 import ViaFerrataDocumentUploader from '@/components/admin/ViaFerrataDocumentUploader'
 import ParticipantDocumentUploads from '@/components/admin/ParticipantDocumentUploads'
@@ -123,6 +124,11 @@ export default async function AdminViaFerrataPage({ params }: { params: Promise<
               statusLabels={da.status as Record<string, string>}
               dict={{ ...d.admin.whatsappCompare, copyPhone: da.copyPhone, phoneCopied: da.phoneCopied, openWhatsApp: da.openWhatsApp }}
             />
+          </div>
+
+          <div className="mt-8">
+            <EventChat eventId={viaFerrata.id} userId={session?.user?.id ?? null} isAdmin lang={lang} locale={d.locale}
+              dict={{ ...d.events.chat, title: d.events.chat.titleViaFerrata }} />
           </div>
         </div>
 
