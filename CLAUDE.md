@@ -22,6 +22,12 @@ When a change is finished (and committed after the passes below), push it with t
 say it's deploying, without asking: the user wants every finished change live. Don't watch
 the deploy run unless the user says the site isn't live.
 
+## Phones: check every big change
+
+Most people use the app on a phone. For a big change that touches what people see (a new or reworked
+page, form, table, dialog or navigation), run the `mobile` skill before the passes below and fix what
+it finds. List what it fixed in the final message.
+
 ## Before every commit: clean up, then review
 
 Every commit Claude makes in this repo goes through three passes over the uncommitted changes first,
