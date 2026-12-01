@@ -1126,6 +1126,7 @@
       "organiser": "organizator",
       "you": "Tu",
       "closedNote": "Chatul s-a închis la o zi după eveniment.",
+      "closedCancelled": "Chatul s-a închis când evenimentul a fost anulat.",
       "forParticipants": "Pentru cei înscriși — înscrie-te ca să participi la discuție.",
       "loginToJoin": "și înscrie-te ca să participi.",
       "loginLink": "Autentifică-te",

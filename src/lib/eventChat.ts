@@ -37,8 +37,9 @@ export function chatClosesAt(event: ChatEvent): Date {
   return new Date(eventEndsAt(event.date, event.endDate, event).getTime() + 24 * 3600_000)
 }
 
+/** Open until a day after the event ends; a cancelled event's chat closes at once (and opens again if it's reopened). */
 export function isChatOpen(event: ChatEvent): boolean {
-  return Date.now() < chatClosesAt(event).getTime()
+  return event.status !== 'cancelled' && Date.now() < chatClosesAt(event).getTime()
 }
 
 /** Whether this viewer writes as the organisers (and may delete any message): an admin, or the member who made it. */

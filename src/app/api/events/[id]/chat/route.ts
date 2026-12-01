@@ -17,11 +17,12 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const session = await getServerSession(authOptions)
   const open = isChatOpen(event)
   const closesAt = chatClosesAt(event).toISOString()
+  const cancelled = event.status === 'cancelled'
   if (!(await canUseChat(event, session))) {
-    return NextResponse.json({ canRead: false, open, closesAt, messages: [], hasMore: false }, { headers: noStore })
+    return NextResponse.json({ canRead: false, open, cancelled, closesAt, messages: [], hasMore: false }, { headers: noStore })
   }
   const before = req.nextUrl.searchParams.get('before') ?? undefined
-  return NextResponse.json({ canRead: true, open, closesAt, ...(await chatPage(id, before)) }, { headers: noStore })
+  return NextResponse.json({ canRead: true, open, cancelled, closesAt, ...(await chatPage(id, before)) }, { headers: noStore })
 }
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {

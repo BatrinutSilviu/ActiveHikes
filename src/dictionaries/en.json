@@ -1126,6 +1126,7 @@
       "organiser": "organiser",
       "you": "You",
       "closedNote": "The chat closed a day after the event ended.",
+      "closedCancelled": "The chat closed when the event was cancelled.",
       "forParticipants": "For the people signed up — sign up to join the conversation.",
       "loginToJoin": "Log in and sign up to join it.",
       "loginLink": "Log in",

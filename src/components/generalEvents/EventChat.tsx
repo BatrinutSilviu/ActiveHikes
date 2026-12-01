@@ -17,12 +17,12 @@ type Message = {
   createdAt: string
   user: { id: string; name: string | null } | null
 }
-type ChatData = { canRead: boolean; open: boolean; closesAt: string; messages: Message[]; hasMore: boolean }
+type ChatData = { canRead: boolean; open: boolean; cancelled?: boolean; closesAt: string; messages: Message[]; hasMore: boolean }
 
 export type EventChatDict = {
   title: string; closedOn: string; openUntil: string; empty: string; emptyClosed: string; earlier: string; loading: string
   placeholder: string; placeholderAdmin: string; send: string; delete: string; confirmDelete: string; organisers: string; organiser: string; you: string
-  closedNote: string; forParticipants: string; loginToJoin: string; loginLink: string; today: string; yesterday: string; error: string
+  closedNote: string; closedCancelled: string; forParticipants: string; loginToJoin: string; loginLink: string; today: string; yesterday: string; error: string
 }
 
 export default function EventChat({ eventId, userId, isAdmin, lang, locale, dict }: {
@@ -241,7 +241,7 @@ export default function EventChat({ eventId, userId, isAdmin, lang, locale, dict
           {error && <p className="text-xs text-red-600 mt-1.5">{error}</p>}
         </div>
       ) : (
-        <p className="px-5 py-3 border-t border-stone-100 text-xs text-stone-400">{dict.closedNote}</p>
+        <p className="px-5 py-3 border-t border-stone-100 text-xs text-stone-400">{data.cancelled ? dict.closedCancelled : dict.closedNote}</p>
       )}
     </section>
   )
