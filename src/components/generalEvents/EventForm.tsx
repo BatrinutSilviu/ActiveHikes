@@ -8,6 +8,7 @@ import { createMemberEvent, updateMemberEvent } from '@/app/actions/memberEvents
 import { useFormDraft, uploadFile } from '@/hooks/useFormDraft'
 import PaymentMethodsDropdown from '@/components/admin/PaymentMethodsDropdown'
 import { isSportCategory } from '@/lib/sportCategories'
+import TermsConsent from '@/components/TermsConsent'
 
 // Creating and editing a general event (Hike rows of type 'event'). New events start as drafts.
 // `member`: an event a community member makes (Hike.byMember) — free, so no price, advance or payment
@@ -95,6 +96,9 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
   const [bankAccountIds, setBankAccountIds] = useState<string[]>(event?.bankAccountIds ?? bankAccounts.map(a => a.id))
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [success, setSuccess] = useState(false)
+  // A member creating an event is signed up to it, so they accept the terms and the self-declaration.
+  const needsConsent = member && !event
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
   const draft = useFormDraft(`${member ? 'member-' : ''}event:${event?.id ?? 'new'}`, { form, bankAccountIds }, saved => {
@@ -143,7 +147,7 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
             setTimeout(() => setSuccess(false), 3000)
             router.refresh()
           } else {
-            const id = await createMemberEvent(data)
+            const id = await createMemberEvent(data, agreedToTerms)
             draft.clearDraft({ form, bankAccountIds })
             router.push(`/${lang}/events/${id}/manage`)
           }
@@ -344,8 +348,9 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
       {success && <p className="text-emerald-600 text-sm font-medium">{dict.savedSuccessfully}</p>}
       {error && <p className="text-red-600 text-sm font-medium">{error}</p>}
       {!event && <p className="text-xs text-stone-400">{dict.createdHint}</p>}
+      {needsConsent && <TermsConsent checked={agreedToTerms} onChange={setAgreedToTerms} />}
 
-      <button type="submit" disabled={isPending}
+      <button type="submit" disabled={isPending || (needsConsent && !agreedToTerms)}
         className="w-full bg-stone-800 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-stone-900 disabled:opacity-60">
         {isPending ? (event ? dict.saving : dict.creating) : (event ? dict.saveChanges : dict.create)}
       </button>

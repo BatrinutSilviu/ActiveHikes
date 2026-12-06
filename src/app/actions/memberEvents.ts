@@ -113,10 +113,12 @@ async function clean(data: MemberEventInput, currentCategory?: string | null) {
 }
 
 /** A signed-in member makes a free event; it's live at once. Returns its id. */
-export async function createMemberEvent(data: MemberEventInput): Promise<string> {
+export async function createMemberEvent(data: MemberEventInput, agreedToTerms?: boolean): Promise<string> {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) throw new Error('Not authenticated')
   if (!session.user.name?.trim()) throw new Error('Add your name to your profile first')
+  // They're signed up to it, so — like every sign-up — they accept the terms and the self-declaration.
+  if (agreedToTerms !== true) throw new Error('Please accept the terms and the self-declaration')
 
   const fields = await clean(data)
   if (isEventPast(fields.date, fields.endDate, fields)) throw new Error('The event can\'t be in the past')
@@ -132,6 +134,7 @@ export async function createMemberEvent(data: MemberEventInput): Promise<string>
     throw new Error('Too many new events today — try again tomorrow')
   }
 
+  const now = new Date()
   const event = await prisma.hike.create({
     data: {
       ...fields,
@@ -142,7 +145,7 @@ export async function createMemberEvent(data: MemberEventInput): Promise<string>
       advanceFee: null,
       createdById: session.user.id,
       // The organiser is in from the start.
-      participants: { create: { userId: session.user.id, status: 'confirmed', confirmedAt: new Date() } },
+      participants: { create: { userId: session.user.id, status: 'confirmed', confirmedAt: now, agreedToTermsAt: now } },
     },
     select: { id: true, participants: { select: { id: true } } },
   })

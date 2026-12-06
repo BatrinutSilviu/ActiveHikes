@@ -60,5 +60,5 @@ export default function JoinButton({
     )
   }
 
-  return <RegistrationForm hikeId={hikeId} isFull={isFull} dict={dict} tripDict={tripDict} lang={lang} withCar={withCar} />
+  return <RegistrationForm hikeId={hikeId} isFull={isFull} dict={dict} tripDict={tripDict} withCar={withCar} />
 }

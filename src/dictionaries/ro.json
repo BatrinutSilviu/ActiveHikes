@@ -253,8 +253,6 @@
   "joinButton": {
     "bringFriend": "Aduc un prieten",
     "friendNamePlaceholder": "Numele complet al prietenului",
-    "agreeToTermsLabel": "Sunt de acord cu",
-    "termsLinkText": "Termenii și condițiile",
     "carToggleLabel": "Cum ajungi acolo?",
     "carOptionDriver": "Conduc eu",
     "carDriverLocked": "Organizatorul te-a scos dintre șoferii acestui eveniment. Întreabă-l dacă vrei să conduci.",
@@ -1025,13 +1023,135 @@
   },
   "terms": {
     "title": "Termeni și condiții",
-    "intro": "Te rugăm să citești acest text înainte de a te înscrie la o drumeție.",
-    "liabilityTitle": "Răspundere",
-    "liabilityText": "Active Events și organizatorii ajută la planificarea și coordonarea drumețiilor în grup, dar nu suntem un serviciu profesionist de ghidaj montan și nu ne asumăm răspunderea pentru accidentări, incidente, pierderi sau daune care pot apărea înainte, în timpul sau după o drumeție. Fiecare participant ia parte pe propria răspundere și este responsabil să își evalueze condiția fizică și pregătirea pentru traseu și condițiile meteo.",
-    "refundTitle": "Politica de rambursare",
-    "refundIntro": "Dacă nu mai poți participa la o drumeție la care te-ai înscris și pentru care ai plătit:",
-    "refundWaitlist": "Dacă cineva de pe lista de așteptare îți preia locul, taxa plătită îți va fi rambursată integral.",
-    "refundNoWaitlist": "Dacă nu este nimeni pe lista de așteptare care să îți preia locul, taxa plătită nu va fi rambursată."
+    "updated": "În vigoare din 6 decembrie 2026",
+    "intro": "Prin înscrierea la orice eveniment Active Events (drumeție, via ferrata, eveniment sportiv sau eveniment creat de un membru) accepți acești termeni și Declarația pe proprie răspundere. Te rugăm să le citești înainte de a te înscrie.",
+    "declarationLink": "Citește Declarația pe proprie răspundere",
+    "sections": [
+      {
+        "title": "Cine suntem",
+        "body": [
+          "Active Events este o comunitate de oameni pasionați de sport și natură din Timișoara. Organizatorii planifică și coordonează evenimente în grup, dar nu sunt un serviciu profesionist de ghidaj montan, salvamont, antrenament sau asistență medicală.",
+          "Evenimentele create de membri sunt organizate de membrul respectiv, nu de Active Events: aplicația oferă doar locul unde sunt anunțate și unde se fac înscrierile."
+        ]
+      },
+      {
+        "title": "Înscrierea și plata",
+        "body": [
+          "Înscrierea se face din aplicație. La evenimentele cu taxă, locul este confirmat după ce organizatorul vede plata în unul dintre conturile afișate pe pagina evenimentului; dacă plata nu ajunge în termenul afișat, locul poate fi oferit altcuiva. Când locurile se ocupă, înscrierile noi intră pe lista de așteptare.",
+          "Dacă aduci un prieten, te asiguri că acesta cunoaște și acceptă acești termeni și Declarația pe proprie răspundere."
+        ]
+      },
+      {
+        "title": "Politica de rambursare",
+        "body": [
+          "Dacă nu mai poți participa la un eveniment la care te-ai înscris și pentru care ai plătit:"
+        ],
+        "bullets": [
+          "Dacă cineva de pe lista de așteptare îți preia locul, taxa plătită îți va fi rambursată integral.",
+          "Dacă nu este nimeni pe lista de așteptare care să îți preia locul, taxa plătită nu va fi rambursată."
+        ]
+      },
+      {
+        "title": "Modificarea sau anularea evenimentelor",
+        "body": [
+          "Activitățile în aer liber depind de vreme, de starea traseelor și de numărul de participanți. Organizatorul poate schimba traseul, programul sau punctul de întâlnire ori poate amâna sau anula evenimentul atunci când siguranța grupului o cere. Schimbările sunt anunțate pe pagina evenimentului și în chatul lui."
+        ]
+      },
+      {
+        "title": "Siguranța și comportamentul",
+        "body": [
+          "Participanții respectă indicațiile organizatorului, regulile de siguranță, legea și regulile locurilor vizitate (parcuri naționale, arii protejate, săli și terenuri de sport). Organizatorul poate refuza sau opri participarea cuiva care pune în pericol siguranța sa sau a grupului, nu are echipamentul necesar, se află sub influența alcoolului sau a altor substanțe ori are un comportament nepotrivit."
+        ]
+      },
+      {
+        "title": "Echipament",
+        "body": [
+          "Fiecare participant își aduce echipamentul potrivit activității, așa cum este anunțat pe pagina evenimentului (de exemplu încălțăminte și îmbrăcăminte potrivite, apă, mâncare, lanternă; pentru via ferrata: cască, ham și set de via ferrata omologate), și răspunde de starea lui. Organizatorii nu răspund pentru pierderea sau deteriorarea bunurilor personale."
+        ]
+      },
+      {
+        "title": "Răspundere",
+        "body": [
+          "Fiecare participant ia parte pe propria răspundere, conform Declarației pe proprie răspundere pe care o bifează la fiecare înscriere, și își evaluează singur condiția fizică, starea de sănătate și pregătirea pentru traseu și pentru condițiile meteo.",
+          "În limitele permise de lege, organizatorii nu răspund pentru accidentări, îmbolnăviri, incidente, pierderi sau daune apărute înainte, în timpul sau după un eveniment, inclusiv cele cauzate de o problemă de sănătate a participantului, de nerespectarea indicațiilor ori de condițiile naturale."
+        ]
+      },
+      {
+        "title": "Fotografii",
+        "body": [
+          "La evenimente se pot face fotografii și filmări, care pot fi publicate în galeria evenimentului, în albumul foto și pe paginile comunității. Dacă nu vrei să apari într-o fotografie publicată, spune-i organizatorului și o scoatem."
+        ]
+      },
+      {
+        "title": "Date personale",
+        "body": [
+          "Folosim numele, adresa de email și, dacă îl dai, numărul de telefon doar ca să organizăm evenimentele la care te înscrii. Nu le vindem și nu le dăm altora, în afară de ce e nevoie pentru organizare. Poți cere oricând ștergerea contului."
+        ]
+      },
+      {
+        "title": "Legea aplicabilă și modificări",
+        "body": [
+          "Acești termeni sunt guvernați de legea română. Îi putem actualiza; versiunea în vigoare este cea de pe această pagină, iar la fiecare înscriere accepți versiunea de atunci."
+        ]
+      }
+    ],
+    "consent": {
+      "before": "Am citit și accept",
+      "termsLink": "Termenii și condițiile",
+      "and": "și",
+      "declarationLink": "Declarația pe proprie răspundere",
+      "after": "(inclusiv despre starea de sănătate).",
+      "friend": "I-am arătat declarația lui {name} și o acceptă și el/ea."
+    }
+  },
+  "declaration": {
+    "title": "Declarație pe proprie răspundere",
+    "updated": "În vigoare din 6 decembrie 2026",
+    "intro": "La fiecare înscriere la un eveniment Active Events, bifând căsuța din formular, declar pe proprie răspundere că:",
+    "items": [
+      {
+        "title": "Starea de sănătate",
+        "text": "Sunt apt(ă) din punct de vedere fizic și medical pentru activitatea la care mă înscriu și nu cunosc nicio afecțiune (de exemplu cardiacă, respiratorie, articulară, neurologică, o sarcină sau o accidentare recentă) care să-mi interzică efortul fizic sau pentru care sportul să nu-mi fie recomandat."
+      },
+      {
+        "title": "Dacă am o problemă de sănătate",
+        "text": "Dacă am o astfel de afecțiune sau nu sunt sigur(ă), am consultat un medic înainte de înscriere. Dacă aleg totuși să particip știind că am o problemă de sănătate care îmi interzice sportul sau pentru care sportul nu îmi este recomandat, o fac în întregime pe propria răspundere, iar organizatorii nu își asumă nicio răspundere pentru consecințe."
+      },
+      {
+        "title": "Informez organizatorul",
+        "text": "Anunț organizatorul înainte de eveniment despre orice contează pentru siguranța mea (alergii, medicamente pe care trebuie să le am la mine, o accidentare recentă) și am la mine medicamentele de care am nevoie. Dacă starea mea de sănătate se schimbă până la eveniment, nu particip sau îl anunț pe organizator."
+      },
+      {
+        "title": "Riscurile",
+        "text": "Cunosc riscurile activității (teren accidentat, expunere la înălțime, vreme schimbătoare, distanța față de ajutorul medical, efort intens, căzături și accidentări) și le accept."
+      },
+      {
+        "title": "Pregătirea și echipamentul",
+        "text": "Am o condiție fizică potrivită dificultății anunțate și echipamentul cerut pentru activitate."
+      },
+      {
+        "title": "Asigurare",
+        "text": "Îmi asum să am, dacă doresc, o asigurare medicală sau de accidente. Pentru drumeții și via ferrata recomandăm o asigurare care acoperă și salvarea montană."
+      },
+      {
+        "title": "Indicațiile organizatorului",
+        "text": "Respect indicațiile organizatorului și regulile de siguranță și înțeleg că organizatorul mă poate opri de la activitate dacă pun în pericol siguranța mea sau a grupului."
+      },
+      {
+        "title": "Vârsta",
+        "text": "Am cel puțin 18 ani sau particip cu acordul și sub supravegherea părintelui ori a tutorelui legal."
+      },
+      {
+        "title": "Prietenii pe care îi aduc",
+        "text": "Când înscriu un prieten, i-am arătat această declarație și o acceptă și el/ea."
+      },
+      {
+        "title": "Informații adevărate",
+        "text": "Cele declarate sunt adevărate și răspund personal pentru orice consecință a unei declarații neadevărate."
+      }
+    ],
+    "closing": "Data și ora la care am bifat declarația se păstrează în aplicație, la fiecare înscriere.",
+    "termsLink": "Citește Termenii și condițiile"
   },
   "events": {
     "member": {

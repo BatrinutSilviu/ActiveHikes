@@ -253,8 +253,6 @@
   "joinButton": {
     "bringFriend": "Bring a friend",
     "friendNamePlaceholder": "Friend's full name",
-    "agreeToTermsLabel": "I agree to the",
-    "termsLinkText": "Terms & Conditions",
     "carToggleLabel": "How are you getting there?",
     "carOptionDriver": "I'm driving",
     "carDriverLocked": "The organiser has taken you off the drivers for this event. Ask them if you want to drive.",
@@ -1025,13 +1023,135 @@
   },
   "terms": {
     "title": "Terms & Conditions",
-    "intro": "Please read this before registering for a hike.",
-    "liabilityTitle": "Liability",
-    "liabilityText": "Active Events and its organizers help plan and coordinate group hikes, but we are not a professional guiding service and do not assume responsibility for injuries, accidents, loss, or damage that may occur before, during, or after a hike. Every participant takes part at their own risk and is responsible for assessing their own fitness and preparedness for the terrain and conditions.",
-    "refundTitle": "Refund Policy",
-    "refundIntro": "If you can no longer attend a hike you've registered and paid for:",
-    "refundWaitlist": "If someone from the waitlist takes your spot, your payment will be refunded in full.",
-    "refundNoWaitlist": "If no one is on the waitlist to take your spot, your payment will not be refunded."
+    "updated": "In force from 6 December 2026",
+    "intro": "By signing up for any Active Events event (a hike, a via ferrata, a sports event or an event a member created) you accept these terms and the Self-declaration. Please read them before you sign up.",
+    "declarationLink": "Read the Self-declaration",
+    "sections": [
+      {
+        "title": "Who we are",
+        "body": [
+          "Active Events is a community of people in Timișoara who love sport and the outdoors. The organisers plan and coordinate group events, but they are not a professional mountain guiding, mountain rescue, coaching or medical service.",
+          "Events created by members are organised by that member, not by Active Events: the app only provides the place where they are announced and where people sign up."
+        ]
+      },
+      {
+        "title": "Signing up and paying",
+        "body": [
+          "You sign up in the app. For paid events, your spot is confirmed once the organiser sees your payment in one of the accounts shown on the event page; if the payment doesn't arrive within the time shown, the spot may go to someone else. Once the event is full, new sign-ups go to the waitlist.",
+          "If you bring a friend, you make sure they know and accept these terms and the Self-declaration."
+        ]
+      },
+      {
+        "title": "Refund policy",
+        "body": [
+          "If you can no longer attend an event you've signed up and paid for:"
+        ],
+        "bullets": [
+          "If someone from the waitlist takes your spot, your payment will be refunded in full.",
+          "If no one is on the waitlist to take your spot, your payment will not be refunded."
+        ]
+      },
+      {
+        "title": "Changes and cancellations",
+        "body": [
+          "Outdoor activities depend on the weather, trail conditions and the number of participants. The organiser may change the route, schedule or meeting point, or postpone or cancel the event, when the group's safety calls for it. Changes are announced on the event page and in its chat."
+        ]
+      },
+      {
+        "title": "Safety and behaviour",
+        "body": [
+          "Participants follow the organiser's instructions, the safety rules, the law and the rules of the places visited (national parks, protected areas, gyms and sports courts). The organiser may refuse or stop the participation of anyone who endangers themselves or the group, lacks the required gear, is under the influence of alcohol or other substances, or behaves inappropriately."
+        ]
+      },
+      {
+        "title": "Gear",
+        "body": [
+          "Every participant brings the gear the activity needs, as announced on the event page (for example suitable footwear and clothing, water, food, a headlamp; for via ferratas: a certified helmet, harness and via ferrata set), and is responsible for its condition. The organisers are not responsible for lost or damaged personal belongings."
+        ]
+      },
+      {
+        "title": "Liability",
+        "body": [
+          "Every participant takes part at their own risk, under the Self-declaration they tick at every sign-up, and assesses their own fitness, health and preparedness for the terrain and the weather.",
+          "To the extent the law allows, the organisers are not liable for injuries, illness, incidents, loss or damage before, during or after an event, including those caused by a participant's health condition, by not following instructions, or by natural conditions."
+        ]
+      },
+      {
+        "title": "Photos",
+        "body": [
+          "Photos and videos may be taken at events and published in the event gallery, the photo album and the community's pages. If you don't want to appear in a published photo, tell the organiser and we'll take it down."
+        ]
+      },
+      {
+        "title": "Personal data",
+        "body": [
+          "We use your name, email address and, if you give it, your phone number only to organise the events you sign up for. We don't sell them or share them beyond what organising requires. You can ask for your account to be deleted at any time."
+        ]
+      },
+      {
+        "title": "Governing law and changes",
+        "body": [
+          "These terms are governed by Romanian law. We may update them; the version in force is the one on this page, and at every sign-up you accept the version current at that time."
+        ]
+      }
+    ],
+    "consent": {
+      "before": "I have read and accept the",
+      "termsLink": "Terms & Conditions",
+      "and": "and the",
+      "declarationLink": "Self-declaration",
+      "after": "(including about my health).",
+      "friend": "I have shown the declaration to {name} and they accept it."
+    }
+  },
+  "declaration": {
+    "title": "Self-declaration (Declarație pe proprie răspundere)",
+    "updated": "In force from 6 December 2026",
+    "intro": "Every time I sign up for an Active Events event, by ticking the box on the form, I declare on my own responsibility that:",
+    "items": [
+      {
+        "title": "My health",
+        "text": "I am physically and medically fit for the activity I sign up for, and I know of no condition (for example heart, breathing, joint or neurological problems, a pregnancy or a recent injury) that rules out physical effort for me or for which sport is not recommended to me."
+      },
+      {
+        "title": "If I have a health problem",
+        "text": "If I have such a condition or I'm not sure, I have seen a doctor before signing up. If I still choose to take part knowing that I have a health problem that rules out sport or for which sport is not recommended to me, I do so entirely on my own responsibility, and the organisers take no responsibility for the consequences."
+      },
+      {
+        "title": "I inform the organiser",
+        "text": "I tell the organiser before the event about anything that matters for my safety (allergies, medication I must carry, a recent injury) and I carry the medication I need. If my health changes before the event, I don't take part or I tell the organiser."
+      },
+      {
+        "title": "The risks",
+        "text": "I know the risks of the activity (rough terrain, exposure to heights, changing weather, distance from medical help, intense effort, falls and injuries) and I accept them."
+      },
+      {
+        "title": "Fitness and gear",
+        "text": "My fitness suits the announced difficulty and I have the gear the activity requires."
+      },
+      {
+        "title": "Insurance",
+        "text": "Having medical or accident insurance, if I want it, is up to me. For hikes and via ferratas we recommend insurance that also covers mountain rescue."
+      },
+      {
+        "title": "The organiser's instructions",
+        "text": "I follow the organiser's instructions and the safety rules, and I understand the organiser may stop me from taking part if I endanger myself or the group."
+      },
+      {
+        "title": "Age",
+        "text": "I am at least 18, or I take part with the consent and under the supervision of a parent or legal guardian."
+      },
+      {
+        "title": "Friends I bring",
+        "text": "When I sign up a friend, I have shown them this declaration and they accept it too."
+      },
+      {
+        "title": "True information",
+        "text": "What I declare is true, and I am personally responsible for any consequence of a false declaration."
+      }
+    ],
+    "closing": "The date and time I ticked the declaration are kept in the app for every sign-up.",
+    "termsLink": "Read the Terms & Conditions"
   },
   "events": {
     "member": {

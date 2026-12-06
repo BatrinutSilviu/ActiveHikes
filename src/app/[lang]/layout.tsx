@@ -34,6 +34,10 @@ export default async function LocaleLayout({
           <Link href={`/${lang}/terms`} className="hover:text-stone-600 hover:underline">
             {lang === 'ro' ? 'Termeni și condiții' : 'Terms & Conditions'}
           </Link>
+          {' · '}
+          <Link href={`/${lang}/declaration`} className="hover:text-stone-600 hover:underline">
+            {lang === 'ro' ? 'Declarație pe proprie răspundere' : 'Self-declaration'}
+          </Link>
         </div>
       </footer>
     </Providers>

@@ -30,8 +30,6 @@ export type JoinButtonDict = {
   joinError: string
   bringFriend: string
   friendNamePlaceholder: string
-  agreeToTermsLabel: string
-  termsLinkText: string
   carToggleLabel: string
   carOptionDriver: string
   carDriverLocked: string

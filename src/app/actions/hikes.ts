@@ -71,6 +71,7 @@ export async function joinHike(
   pickupLng?: number,
   agreedToTerms?: boolean,
   carTrip?: CarTrip,
+  friendDeclared?: boolean,
 ) {
   const session = await getServerSession(authOptions)
   if (!session) throw new Error('Not authenticated')
@@ -81,6 +82,12 @@ export async function joinHike(
   ;[pickupLat, pickupLng] = sanitizePickup(pickupLat, pickupLng)
 
   const isAdmin = session.user.role === 'admin'
+  // Everyone ticks the terms and the self-declaration (health included) at every sign-up, and whoever
+  // brings a friend confirms they showed it to them. Admins adding themselves are exempt.
+  if (!isAdmin && (agreedToTerms !== true || (trimmedFriendName && friendDeclared !== true))) {
+    throw new Error('Please accept the terms and the self-declaration')
+  }
+  const agreedAt = new Date()
 
   await prisma.$transaction(async (tx) => {
     // Lock the hike row so concurrent joins are serialized
@@ -112,7 +119,7 @@ export async function joinHike(
         status,
         confirmedAt,
         paymentDeadline,
-        agreedToTermsAt: agreedToTerms ? new Date() : null,
+        agreedToTermsAt: agreedToTerms === true ? agreedAt : null,
         bringsCar: bringsCar ?? false,
         carSeats: bringsCar && carSeats && carSeats > 0 ? carSeats : null,
         carTrip: trip,
@@ -132,6 +139,7 @@ export async function joinHike(
           paymentDeadline,
           friendName: trimmedFriendName,
           hostParticipantId: host.id,
+          agreedToTermsAt: friendDeclared === true ? agreedAt : null,
           bringsCar: false,
           carTrip: trip,
           carDriverParticipantId: bringsCar ? host.id : null,
