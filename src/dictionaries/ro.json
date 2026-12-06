@@ -1195,7 +1195,7 @@
     },
     "list": {
       "title": "Evenimente",
-      "subtitle": "Drumeții, via ferrata, alergări, ateliere și tot ce mai facem împreună",
+      "subtitle": "Drumeții, meciuri de fotbal, handbal și volei, sesiuni de HYROX și tot ce mai facem împreună",
       "upcoming": "Urmează",
       "history": "Istoric",
       "noUpcoming": "Încă nu sunt evenimente programate.",
@@ -1232,7 +1232,6 @@
       "label": "Teren",
       "size": "Mărimea terenului",
       "surface": "Suprafața",
-      "pick": "Alege…",
       "sizes": { "big": "Mare", "small": "Mic" },
       "surfaces": { "synthetic": "Sintetic", "natural": "Iarbă naturală" }
     },

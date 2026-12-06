@@ -1195,7 +1195,7 @@
     },
     "list": {
       "title": "Events",
-      "subtitle": "Hikes, via ferratas, runs, workshops and everything else we do together",
+      "subtitle": "Hikes, football, handball and volleyball matches, HYROX sessions and everything else we do together",
       "upcoming": "Upcoming",
       "history": "History",
       "noUpcoming": "No upcoming events yet.",
@@ -1232,7 +1232,6 @@
       "label": "Pitch",
       "size": "Pitch size",
       "surface": "Surface",
-      "pick": "Pick…",
       "sizes": { "big": "Big", "small": "Small" },
       "surfaces": { "synthetic": "Synthetic", "natural": "Natural grass" }
     },
