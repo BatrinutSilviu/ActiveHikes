@@ -128,6 +128,7 @@ export default async function GeneralEventPage({ params, searchParams }: {
                   {de.advanceNote.replace('{advance}', String(confirmationPrice)).replace('{rest}', String(totalPrice - confirmationPrice))}
                 </span>
               )}
+              {totalPrice > 0 && <span className="block text-sm text-stone-500 font-normal">{de.priceNote}</span>}
             </InfoCard>
           </div>
         </div>

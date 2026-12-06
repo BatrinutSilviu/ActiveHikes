@@ -1225,7 +1225,8 @@
       "kindLabel": "Tipul evenimentului",
       "whatToBring": "Ce să aduci",
       "openInMaps": "Deschide în Hărți",
-      "advanceNote": "Plătești acum {advance} RON ca să-ți confirmi locul; restul ({rest} RON) în ziua evenimentului."
+      "advanceNote": "Plătești acum {advance} RON ca să-ți confirmi locul; restul ({rest} RON) în ziua evenimentului.",
+      "priceNote": "Prețul include închirierea terenului sau a sălii și taxa de comunitate și poate varia în funcție de numărul de participanți."
     },
     "chat": {
       "title": "Chatul evenimentului",
