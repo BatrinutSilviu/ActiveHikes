@@ -94,8 +94,9 @@ cd ~/Projects/ActiveHikes
 ```bash
 # ~/Projects/ActiveHikes/.env
 POSTGRES_PASSWORD=choose-a-strong-password-here
-DOMAIN=hikes.yourdomain.com
-NEXTAUTH_URL=https://hikes.yourdomain.com
+DOMAIN=events.yourdomain.com
+OLD_DOMAIN=                     # optional — an old address that forwards to DOMAIN
+NEXTAUTH_URL=https://events.yourdomain.com
 NEXTAUTH_SECRET=run-openssl-rand-base64-32-and-paste-here
 GOOGLE_CLIENT_ID=          # optional
 GOOGLE_CLIENT_SECRET=      # optional

@@ -64,6 +64,16 @@ services:
       - "traefik.http.routers.activehikes.entrypoints=websecure"
       - "traefik.http.routers.activehikes.tls.certresolver=le"
       - "traefik.http.services.activehikes.loadbalancer.server.port=3000"
+      # The site's old address (OLD_DOMAIN, e.g. hikes.… after the move to events.…) sends every link to the same
+      # path on DOMAIN, permanently. Without OLD_DOMAIN it matches a placeholder name that never gets a request.
+      - "traefik.http.routers.activehikes-old.rule=Host(`${OLD_DOMAIN:-old-domain.invalid}`)"
+      - "traefik.http.routers.activehikes-old.entrypoints=websecure"
+      - "traefik.http.routers.activehikes-old.tls.certresolver=le"
+      - "traefik.http.routers.activehikes-old.service=activehikes"
+      - "traefik.http.routers.activehikes-old.middlewares=activehikes-old-redirect"
+      - "traefik.http.middlewares.activehikes-old-redirect.redirectregex.regex=^https?://[^/]+/?(.*)"
+      - "traefik.http.middlewares.activehikes-old-redirect.redirectregex.replacement=https://${DOMAIN}/$${1}"
+      - "traefik.http.middlewares.activehikes-old-redirect.redirectregex.permanent=true"
 
 volumes:
   postgres_data:
