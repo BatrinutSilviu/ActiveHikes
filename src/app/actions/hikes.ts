@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { Difficulty, HikeStatus, HikeType } from '@prisma/client'
+import { cleanPitch } from '@/lib/sportCategories'
 import { revalidateLocalePaths } from '@/lib/i18n'
 import { PAYMENT_WINDOW_MS } from '@/lib/expireParticipants'
 import { syncHikeRooms } from '@/lib/rooms'
@@ -661,6 +662,8 @@ export async function createHike(data: {
   category?: string
   endTime?: string
   advanceFee?: number
+  pitchSize?: string | null
+  pitchSurface?: string | null
 }) {
   const session = await getServerSession(authOptions)
   if (!session || session.user.role !== 'admin') throw new Error('Unauthorized')
@@ -680,6 +683,7 @@ export async function createHike(data: {
   }
   // One of the management app's event types, spelled as it spells it.
   const category = isEvent && data.category?.trim() ? await canonicalCategory(data.category.trim()) : null
+  const pitch = cleanPitch(category, data.pitchSize, data.pitchSurface)
 
   const hike = await prisma.hike.create({
     data: {
@@ -725,6 +729,7 @@ export async function createHike(data: {
       externalPhotosUrl: data.externalPhotosUrl || null,
       whatsappGroupUrl: data.whatsappGroupUrl || null,
       category,
+      ...pitch,
       endTime: isEvent ? (data.endTime || null) : null,
       advanceFee: isEvent ? (data.advanceFee ?? null) : null,
       status: 'draft',
@@ -798,12 +803,14 @@ export async function updateHike(
     category?: string | null
     endTime?: string | null
     advanceFee?: number | null
+    pitchSize?: string | null
+    pitchSurface?: string | null
   }
 ) {
   const session = await getServerSession(authOptions)
   if (!session || session.user.role !== 'admin') throw new Error('Unauthorized')
 
-  const { date, endDate, difficulty, bankAccountIds, ...rest } = data
+  const { date, endDate, difficulty, bankAccountIds, pitchSize, pitchSurface, ...rest } = data
   assertSaneDate(date)
   assertSaneDate(endDate)
   if (date && endDate && endDate < date) throw new Error('End date cannot be before the start date')
@@ -815,10 +822,13 @@ export async function updateHike(
     const current = (await prisma.hike.findUnique({ where: { id: hikeId }, select: { category: true } }))?.category
     rest.category = current?.toLowerCase() === rest.category.trim().toLowerCase() ? current : await canonicalCategory(rest.category.trim())
   }
+  // The pitch follows the kind: required when it's football, cleared otherwise (only when the kind is sent).
+  const pitch = rest.category !== undefined ? cleanPitch(rest.category, pitchSize, pitchSurface) : {}
   const updated = await prisma.hike.update({
     where: { id: hikeId },
     data: {
       ...rest,
+      ...pitch,
       ...(date ? { date: new Date(date) } : {}),
       ...(endDate !== undefined ? { endDate: endDate ? new Date(endDate) : null } : {}),
       ...(difficulty !== undefined ? { difficulty: (difficulty as Difficulty | null) } : {}),

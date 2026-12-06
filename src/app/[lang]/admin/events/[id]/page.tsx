@@ -96,6 +96,8 @@ export default async function AdminGeneralEventPage({ params }: { params: Promis
                 id: event.id,
                 title: event.title,
                 category: event.category,
+                pitchSize: event.pitchSize,
+                pitchSurface: event.pitchSurface,
                 place: event.destination,
                 address: event.meetingPoint,
                 description: event.description,

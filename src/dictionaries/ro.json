@@ -1228,6 +1228,14 @@
       "advanceNote": "Plătești acum {advance} RON ca să-ți confirmi locul; restul ({rest} RON) în ziua evenimentului.",
       "priceNote": "Prețul include închirierea terenului sau a sălii și taxa de comunitate și poate varia în funcție de numărul de participanți."
     },
+    "pitch": {
+      "label": "Teren",
+      "size": "Mărimea terenului",
+      "surface": "Suprafața",
+      "pick": "Alege…",
+      "sizes": { "big": "Mare", "small": "Mic" },
+      "surfaces": { "synthetic": "Sintetic", "natural": "Iarbă naturală" }
+    },
     "chat": {
       "title": "Chatul evenimentului",
       "titleHike": "Chatul drumeției",

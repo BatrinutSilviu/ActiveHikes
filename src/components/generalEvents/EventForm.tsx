@@ -7,7 +7,8 @@ import { createHike, updateHike } from '@/app/actions/hikes'
 import { createMemberEvent, updateMemberEvent } from '@/app/actions/memberEvents'
 import { useFormDraft, uploadFile } from '@/hooks/useFormDraft'
 import PaymentMethodsDropdown from '@/components/admin/PaymentMethodsDropdown'
-import { isSportCategory } from '@/lib/sportCategories'
+import { isFootball, isSportCategory } from '@/lib/sportCategories'
+import PitchFields from '@/components/events/PitchFields'
 import TermsConsent from '@/components/TermsConsent'
 import TimeSelect from '@/components/TimeSelect'
 
@@ -36,6 +37,8 @@ export type GeneralEventData = {
   whatsappGroupUrl: string | null
   coverImageUrl: string | null
   bankAccountIds: string[]
+  pitchSize: string | null
+  pitchSurface: string | null
 }
 
 type BankAccountOption = { id: string; type: string; bankName: string | null; accountHolder: string }
@@ -93,6 +96,8 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
     advanceFee: event?.advanceFee != null ? String(event.advanceFee) : '',
     whatToBring: event?.whatToBring.join('\n') ?? '',
     whatsappGroupUrl: event?.whatsappGroupUrl ?? '',
+    pitchSize: event?.pitchSize ?? '',
+    pitchSurface: event?.pitchSurface ?? '',
   })
   const [bankAccountIds, setBankAccountIds] = useState<string[]>(event?.bankAccountIds ?? bankAccounts.map(a => a.id))
   const [coverFile, setCoverFile] = useState<File | null>(null)
@@ -103,12 +108,15 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
   const draft = useFormDraft(`${member ? 'member-' : ''}event:${event?.id ?? 'new'}`, { form, bankAccountIds }, saved => {
-    setForm(saved.form)
+    setForm(f => ({ ...f, ...saved.form }))
     setBankAccountIds(saved.bankAccountIds)
   })
   const set = (field: keyof typeof form, value: string) => setForm(f => ({ ...f, [field]: value }))
   // Sports sessions (football, running…) have no address, "what to bring" list or WhatsApp group.
   const isSport = isSportCategory(form.category)
+  const football = isFootball(form.category)
+  // Always sent: the server keeps them only for football (lib/sportCategories cleanPitch).
+  const pitch = { pitchSize: form.pitchSize, pitchSurface: form.pitchSurface }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -139,6 +147,7 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
             essentials: isSport ? [] : form.whatToBring.split('\n'),
             whatsappGroupUrl: isSport ? null : form.whatsappGroupUrl,
             coverImageUrl,
+            ...pitch,
           }
           if (event) {
             await updateMemberEvent(event.id, data)
@@ -167,6 +176,7 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
           bankAccountIds,
           category: form.category.trim() || undefined,
           endTime: form.endTime || undefined,
+          ...pitch,
         }
         if (event) {
           await updateHike(event.id, {
@@ -243,6 +253,10 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
         )}
         <p className="text-xs text-gray-500 mt-1">{dict.categoryHint}</p>
       </div>
+      {football && (
+        <PitchFields size={form.pitchSize} surface={form.pitchSurface}
+          onSize={v => set('pitchSize', v)} onSurface={v => set('pitchSurface', v)} />
+      )}
       <div className={`grid grid-cols-1 gap-3 ${isSport ? '' : 'sm:grid-cols-2'}`}>
         <div>
           <label className={label}>{dict.place}</label>

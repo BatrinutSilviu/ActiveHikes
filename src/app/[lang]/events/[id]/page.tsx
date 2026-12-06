@@ -110,6 +110,11 @@ export default async function GeneralEventPage({ params, searchParams }: {
             {event.category && (
               <InfoCard icon={<Tag size={18} />} label={de.kindLabel}>{event.category}</InfoCard>
             )}
+            {event.pitchSize && event.pitchSurface && (
+              <InfoCard icon={<Tag size={18} />} label={d.events.pitch.label}>
+                {d.events.pitch.sizes[event.pitchSize]} · {d.events.pitch.surfaces[event.pitchSurface]}
+              </InfoCard>
+            )}
             {event.byMember && event.createdBy?.name && (
               <InfoCard icon={<UserRound size={18} />} label={d.events.member.organizedBy}>
                 {event.createdBy.name}

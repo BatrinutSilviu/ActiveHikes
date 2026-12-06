@@ -1228,6 +1228,14 @@
       "advanceNote": "Pay {advance} RON now to confirm your spot; the rest ({rest} RON) on the day.",
       "priceNote": "The price includes the venue rental and the community fee, and may vary depending on the number of participants."
     },
+    "pitch": {
+      "label": "Pitch",
+      "size": "Pitch size",
+      "surface": "Surface",
+      "pick": "Pick…",
+      "sizes": { "big": "Big", "small": "Small" },
+      "surfaces": { "synthetic": "Synthetic", "natural": "Natural grass" }
+    },
     "chat": {
       "title": "Event chat",
       "titleHike": "Hike chat",

@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { allow } from '@/lib/rateLimit'
 import { canonicalCategory } from '@/lib/eventCategories'
+import { cleanPitch } from '@/lib/sportCategories'
 import { isEventPast } from '@/lib/dates'
 import { requireEventManager } from '@/lib/session'
 import { revalidateParticipantCountPaths } from '@/lib/revalidateHike'
@@ -39,6 +40,9 @@ export type MemberEventInput = {
   essentials?: string[]
   whatsappGroupUrl?: string | null
   coverImageUrl?: string | null
+  /** Football only (required there). */
+  pitchSize?: string | null
+  pitchSurface?: string | null
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -93,11 +97,14 @@ async function clean(data: MemberEventInput, currentCategory?: string | null) {
 
   const essentials = (data.essentials ?? []).map(s => s.trim()).filter(Boolean).slice(0, 30).map(s => s.slice(0, 120))
 
+  // One of the management app's event types, spelled as it spells it (an unchanged one is kept as is).
+  const kind = currentCategory?.toLowerCase() === category.toLowerCase() ? currentCategory : await canonicalCategory(category)
+
   return {
     title,
     destination,
-    // One of the management app's event types, spelled as it spells it (an unchanged one is kept as is).
-    category: currentCategory?.toLowerCase() === category.toLowerCase() ? currentCategory : await canonicalCategory(category),
+    category: kind,
+    ...cleanPitch(kind, data.pitchSize, data.pitchSurface),
     meetingPoint: text(data.meetingPoint, 200, 'The address'),
     description: text(data.description, 4000, 'The description'),
     date: new Date(data.date),

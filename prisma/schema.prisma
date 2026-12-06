@@ -49,6 +49,16 @@ enum RoomType {
   quadruple
 }
 
+enum PitchSize {
+  big
+  small
+}
+
+enum PitchSurface {
+  synthetic
+  natural
+}
+
 enum HikeType {
   hike
   via_ferrata
@@ -188,6 +198,9 @@ model Hike {
   category             String?
   endTime              String?
   advanceFee           Decimal?    @db.Decimal(10, 2)
+  // Football events only (required there): the pitch's size and surface, shown on the event page.
+  pitchSize            PitchSize?
+  pitchSurface         PitchSurface?
   // Created by a community member (not an admin): always a free general event, live as soon as it's
   // made, and its creator (createdById) manages it from /events/[id]/manage. Sign-ups are confirmed
   // straight away while there are spots.

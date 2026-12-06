@@ -9,7 +9,8 @@ import { useDict, useLocale } from '@/hooks/useDict'
 import { uploadFile } from '@/lib/upload'
 import PaymentMethodsDropdown, { type PaymentMethodOption } from '@/components/admin/PaymentMethodsDropdown'
 import { EVENT_PATH } from '@/lib/eventPaths'
-import { isSportCategory } from '@/lib/sportCategories'
+import { isFootball, isSportCategory } from '@/lib/sportCategories'
+import PitchFields from '@/components/events/PitchFields'
 import EventTypePicker from '@/components/events/EventTypePicker'
 import TimeSelect from '@/components/TimeSelect'
 
@@ -67,10 +68,11 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
     has_camping: false, camping_details: '', camping_url: '', camping_price: '', has_accommodation: false, accommodation_details: '',
     accommodation_url: '', accommodation_price: '', accommodation_deposit: '', breakfast_time: '', dinner_time: '',
     check_in_time: '', check_out_time: '', double_room_count: '0', triple_room_count: '0', quadruple_room_count: '0',
-    difficulty: '', external_photos_url: '', whatsapp_group_url: '', essentials: '',
+    difficulty: '', external_photos_url: '', whatsapp_group_url: '', essentials: '', pitch_size: '', pitch_surface: '',
   })
   // Sports sessions (football, running…) have no address, "what to bring" list or WhatsApp group.
   const isSport = isEvent && isSportCategory(form.category)
+  const football = isEvent && isFootball(form.category)
   const defaultCover = isEvent ? categoryCovers[form.category.trim().toLowerCase()] : undefined
   const [coverFile, setCoverFile] = useState<File | null>(null)
   const [coverFile2, setCoverFile2] = useState<File | null>(null)
@@ -132,6 +134,7 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
           hasAccommodation: isHike && form.has_accommodation,
           ...(isEvent ? {
             category: form.category.trim(),
+            pitchSize: form.pitch_size, pitchSurface: form.pitch_surface,
             endTime: form.end_time || undefined,
             advanceFee: num(form.advance_fee),
             durationHours: eventDuration && eventDuration > 0 ? eventDuration : undefined,
@@ -194,6 +197,11 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
           )}
           {isEvent && <p className="text-xs text-stone-400 mt-1.5">{de.categoryHint}</p>}
         </Field>
+
+        {football && (
+          <PitchFields size={form.pitch_size} surface={form.pitch_surface} markRequired
+            onSize={v => set('pitch_size', v)} onSurface={v => set('pitch_surface', v)} />
+        )}
 
         {kind && (
           <>
