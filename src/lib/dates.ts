@@ -1,9 +1,24 @@
 // Event times (meeting time, dates) are wall-clock times in Romania.
-const EVENT_TZ = 'Europe/Bucharest'
+export const EVENT_TZ = 'Europe/Bucharest'
+
+// Every date and time is shown Romanian-style ("6 dec. 2026", 24h "14:05"), on the English pages too.
+export const DATE_LOCALE = 'ro-RO'
 
 type EventTiming = {
   meetingTime?: string | null
   durationHours?: number | string | { toString(): string } | null
+}
+
+// The calendar day ("2026-12-06") an instant falls on in Romanian time, so server and browser agree.
+export function eventDay(at: Date): string {
+  return at.toLocaleDateString('sv-SE', { timeZone: EVENT_TZ })
+}
+
+// The calendar day before a "YYYY-MM-DD" day.
+export function previousDay(day: string): string {
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() - 1)
+  return d.toISOString().slice(0, 10)
 }
 
 // Offset of EVENT_TZ from UTC (ms) at the given instant — handles summer/winter time.
@@ -24,7 +39,7 @@ function localInstant(day: Date, minutes: number): Date {
 }
 
 // Accepts "08:30", "8:30", "08.30", "8h30" — returns minutes after midnight.
-function parseTimeOfDay(value: string | null | undefined): number | null {
+export function parseTimeOfDay(value: string | null | undefined): number | null {
   const m = value?.match(/(\d{1,2})\s*[:.h]\s*(\d{2})/)
   if (!m) return null
   const h = Number(m[1]), min = Number(m[2])
@@ -65,9 +80,10 @@ export function isPastEvent(status: string, date: Date | string, endDate?: Date 
   return isEventPast(date, endDate, timing)
 }
 
-// Date styles used across the app, e.g. "12 Jun 2027" / "12 June 2027" / "Saturday, 12 June 2027".
-export const DATE_SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
-export const DATE_LONG: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }
+// Date styles used across the app (with DATE_LOCALE), e.g. "12 iun. 2027" / "12 iunie 2027" / "sâmbătă, 12 iunie 2027".
+// Event dates are calendar days stored as UTC midnight, so they're read in UTC: no time zone can shift the day.
+export const DATE_SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }
+export const DATE_LONG: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }
 export const DATE_LONG_WITH_WEEKDAY: Intl.DateTimeFormatOptions = { weekday: 'long', ...DATE_LONG }
 
 /** A date, or a "start – end" range for multi-day events. */
@@ -77,12 +93,13 @@ export function formatHikeDate(
   locale: string,
   options: Intl.DateTimeFormatOptions
 ): string {
+  const opts: Intl.DateTimeFormatOptions = { timeZone: 'UTC', ...options }
   const start = new Date(date)
-  const startStr = start.toLocaleDateString(locale, options)
+  const startStr = start.toLocaleDateString(locale, opts)
   if (!endDate) return startStr
 
   const end = new Date(endDate)
-  if (end.toDateString() === start.toDateString()) return startStr
+  if (end.toISOString().slice(0, 10) === start.toISOString().slice(0, 10)) return startStr
 
-  return `${startStr} – ${end.toLocaleDateString(locale, options)}`
+  return `${startStr} – ${end.toLocaleDateString(locale, opts)}`
 }

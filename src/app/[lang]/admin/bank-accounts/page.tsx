@@ -58,11 +58,11 @@ export default async function BankAccountsPage({ params }: { params: Promise<{ l
   return (
     <>
       <div className="max-w-2xl mx-auto px-4 pt-10">
-        <RevolutConnection connection={serializedConnection} dict={d.admin.revolutConnection} locale={lang} />
+        <RevolutConnection connection={serializedConnection} dict={d.admin.revolutConnection} />
       </div>
       {reviews.length > 0 && (
         <div className="max-w-2xl mx-auto px-4 pt-6">
-          <PaymentReviewList reviews={reviews} options={reviewOptions} dict={d.admin.paymentReview} locale={lang} />
+          <PaymentReviewList reviews={reviews} options={reviewOptions} dict={d.admin.paymentReview} />
         </div>
       )}
       <BankAccountsClient initialAccounts={serialized} dict={d.admin.bankAccounts} />

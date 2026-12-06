@@ -11,6 +11,7 @@ import PaymentMethodsDropdown, { type PaymentMethodOption } from '@/components/a
 import { EVENT_PATH } from '@/lib/eventPaths'
 import { isSportCategory } from '@/lib/sportCategories'
 import EventTypePicker from '@/components/events/EventTypePicker'
+import TimeSelect from '@/components/TimeSelect'
 
 // Creating any event. The basic info is the same for every kind; picking Hike or Via Ferrata as the
 // type adds their own sections (logistics, accommodation, routes…). Every kind is saved in the Hike
@@ -40,7 +41,6 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
   const de = dict.events.admin.form
   const types = dict.events.types
   const dp = dict.admin.eventPhotos
-  const timeLocale = lang === 'en' ? 'en-GB' : 'ro-RO'
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState('')
 
@@ -227,11 +227,11 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
                 </Field>
               )}
               <Field label={isEvent ? de.startTime : d.meetingTime}>
-                <input type="time" lang={timeLocale} value={form.meeting_time} onChange={e => set('meeting_time', e.target.value)} className={input} />
+                <TimeSelect value={form.meeting_time} onChange={v => set('meeting_time', v)} label={isEvent ? de.startTime : d.meetingTime} />
               </Field>
               {isEvent && (
                 <Field label={de.endTime}>
-                  <input type="time" lang={timeLocale} value={form.end_time} onChange={e => set('end_time', e.target.value)} className={input} />
+                  <TimeSelect value={form.end_time} onChange={v => set('end_time', v)} label={de.endTime} />
                 </Field>
               )}
             </div>
@@ -314,7 +314,7 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
                   <input type="number" value={form.cars_needed} onChange={e => set('cars_needed', e.target.value)} min="0" className={input} />
                 </Field>
               </div>
-              {isHike && <HikeStayFields form={form} set={set} timeLocale={timeLocale} />}
+              {isHike && <HikeStayFields form={form} set={set} />}
               {isHike && (
                 <Field label={d.approximateGpx}>
                   <FileInput accept=".gpx,.kml" file={gpxApproxFile} onFile={setGpxApproxFile} hint={d.approximateGpxHint} uploadLabel={d.clickToUpload} />
@@ -386,15 +386,14 @@ type StayForm = {
 }
 
 /** A hike's camping and accommodation, each shown once ticked. */
-function HikeStayFields<F extends StayForm>({ form, set, timeLocale }: {
+function HikeStayFields<F extends StayForm>({ form, set }: {
   form: F
   set: (field: keyof StayForm, value: string | boolean) => void
-  timeLocale: string
 }) {
   const d = useDict().admin.newHike
   const time = (field: 'breakfast_time' | 'dinner_time' | 'check_in_time' | 'check_out_time', label: string) => (
     <Field label={label}>
-      <input type="time" lang={timeLocale} value={form[field]} onChange={e => set(field, e.target.value)} className={input} />
+      <TimeSelect value={form[field]} onChange={v => set(field, v)} label={label} />
     </Field>
   )
   const count = (field: 'double_room_count' | 'triple_room_count' | 'quadruple_room_count', label: string) => (

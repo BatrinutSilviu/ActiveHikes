@@ -6,6 +6,7 @@ import {
   ArrowRightLeft, type LucideIcon,
 } from 'lucide-react'
 import type { Dictionary } from '@/lib/i18n'
+import { EVENT_TZ } from '@/lib/dates'
 
 export type HistoryEntry = {
   id: string
@@ -97,7 +98,7 @@ export default function ParticipantHistoryList({ people, dict, statusLabels, loc
 }) {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'all' | 'active' | 'gone'>('all')
-  const fmt = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }), [locale])
+  const fmt = useMemo(() => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: EVENT_TZ }), [locale])
 
   const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   const shown = people.filter(p =>

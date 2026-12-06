@@ -135,6 +135,3 @@ export default function EventCard({
     </Link>
   )
 }
-
-/** Cards only get the URL language; this is the matching date locale (same as the dictionaries' `locale`). */
-export const CARD_DATE_LOCALE: Record<string, string> = { en: 'en-GB', ro: 'ro-RO' }

@@ -5,6 +5,7 @@ import { updateHike } from '@/app/actions/hikes'
 import { useFormDraft, uploadFile } from '@/hooks/useFormDraft'
 import { Upload, X } from 'lucide-react'
 import PaymentMethodsDropdown from '@/components/admin/PaymentMethodsDropdown'
+import TimeSelect from '@/components/TimeSelect'
 
 type HikeData = {
   id: string
@@ -122,8 +123,7 @@ type HikeEditDict = {
 
 const DIFFICULTIES = ['easy', 'easy_medium', 'medium', 'medium_hard', 'hard'] as const
 
-export default function HikeEditForm({ hike, bankAccounts, dict, lang = 'ro' }: { hike: HikeData; bankAccounts: BankAccountOption[]; dict: HikeEditDict; lang?: string }) {
-  const timeLocale = lang === 'en' ? 'en-GB' : 'ro-RO'
+export default function HikeEditForm({ hike, bankAccounts, dict }: { hike: HikeData; bankAccounts: BankAccountOption[]; dict: HikeEditDict }) {
   const [form, setForm] = useState({
     title: hike.title,
     destination: hike.destination,
@@ -371,21 +371,21 @@ export default function HikeEditForm({ hike, bankAccounts, dict, lang = 'ro' }: 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">{dict.breakfastTime}</label>
-              <input type="time" lang={timeLocale} value={form.breakfastTime} onChange={e => set('breakfastTime', e.target.value)} className={cls} />
+              <TimeSelect value={form.breakfastTime} onChange={v => set('breakfastTime', v)} label={dict.breakfastTime} />
             </div>
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">{dict.dinnerTime}</label>
-              <input type="time" lang={timeLocale} value={form.dinnerTime} onChange={e => set('dinnerTime', e.target.value)} className={cls} />
+              <TimeSelect value={form.dinnerTime} onChange={v => set('dinnerTime', v)} label={dict.dinnerTime} />
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">{dict.checkInTime}</label>
-              <input type="time" lang={timeLocale} value={form.checkInTime} onChange={e => set('checkInTime', e.target.value)} className={cls} />
+              <TimeSelect value={form.checkInTime} onChange={v => set('checkInTime', v)} label={dict.checkInTime} />
             </div>
             <div>
               <label className="block text-sm font-medium text-stone-700 mb-1">{dict.checkOutTime}</label>
-              <input type="time" lang={timeLocale} value={form.checkOutTime} onChange={e => set('checkOutTime', e.target.value)} className={cls} />
+              <TimeSelect value={form.checkOutTime} onChange={v => set('checkOutTime', v)} label={dict.checkOutTime} />
             </div>
           </div>
         </>

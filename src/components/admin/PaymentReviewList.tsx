@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { assignBankTransaction, dismissBankTransaction } from '@/app/actions/bankConnection'
 import { Check, X } from 'lucide-react'
+import { DATE_LOCALE, DATE_SHORT } from '@/lib/dates'
 
 export type PaymentReviewCandidate = {
   participantId: string
@@ -51,14 +52,12 @@ type Dict = {
   error: string
 }
 
-export default function PaymentReviewList({ reviews, options, dict, locale }: {
+export default function PaymentReviewList({ reviews, options, dict }: {
   reviews: PaymentReviewItem[]
   options: PaymentReviewOption[]
   dict: Dict
-  locale: string
 }) {
   if (reviews.length === 0) return null
-  const dateLocale = locale === 'en' ? 'en-GB' : 'ro-RO'
 
   return (
     <div className="bg-white border border-amber-200 rounded-2xl p-6 space-y-4">
@@ -67,17 +66,16 @@ export default function PaymentReviewList({ reviews, options, dict, locale }: {
         <p className="text-stone-500 text-sm mt-1">{dict.hint}</p>
       </div>
       {reviews.map(review => (
-        <ReviewCard key={review.id} review={review} options={options} dict={dict} dateLocale={dateLocale} />
+        <ReviewCard key={review.id} review={review} options={options} dict={dict} />
       ))}
     </div>
   )
 }
 
-function ReviewCard({ review, options, dict, dateLocale }: {
+function ReviewCard({ review, options, dict }: {
   review: PaymentReviewItem
   options: PaymentReviewOption[]
   dict: Dict
-  dateLocale: string
 }) {
   const router = useRouter()
   const [otherId, setOtherId] = useState('')
@@ -104,7 +102,7 @@ function ReviewCard({ review, options, dict, dateLocale }: {
         <span className="text-xl font-black text-stone-900">{review.amount.toFixed(2)} RON</span>
         {review.bookedAt && (
           <span className="text-xs text-stone-400">
-            {dict.received}: {new Date(review.bookedAt).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric' })}
+            {dict.received}: {new Date(review.bookedAt).toLocaleDateString(DATE_LOCALE, DATE_SHORT)}
           </span>
         )}
       </div>
@@ -129,7 +127,7 @@ function ReviewCard({ review, options, dict, dateLocale }: {
                     {c.name}{c.withFriend && <span className="font-normal text-stone-500"> {dict.withFriend}</span>}
                   </div>
                   <div className="text-xs text-stone-500">
-                    {c.hikeTitle} · {new Date(c.hikeDate).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short' })} · {dict.owes} {c.expectedAmount.toFixed(2)} RON · {statusLabel[c.status]}
+                    {c.hikeTitle} · {new Date(c.hikeDate).toLocaleDateString(DATE_LOCALE, { day: 'numeric', month: 'short', timeZone: 'UTC' })} · {dict.owes} {c.expectedAmount.toFixed(2)} RON · {statusLabel[c.status]}
                   </div>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {c.amountMatches && <span className="text-[11px] font-medium bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded">{dict.amountMatches}</span>}

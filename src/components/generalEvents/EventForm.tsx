@@ -9,6 +9,7 @@ import { useFormDraft, uploadFile } from '@/hooks/useFormDraft'
 import PaymentMethodsDropdown from '@/components/admin/PaymentMethodsDropdown'
 import { isSportCategory } from '@/lib/sportCategories'
 import TermsConsent from '@/components/TermsConsent'
+import TimeSelect from '@/components/TimeSelect'
 
 // Creating and editing a general event (Hike rows of type 'event'). New events start as drafts.
 // `member`: an event a community member makes (Hike.byMember) — free, so no price, advance or payment
@@ -272,11 +273,11 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={label}>{dict.startTime}</label>
-          <input type="time" value={form.startTime} onChange={e => set('startTime', e.target.value)} className={cls} />
+          <TimeSelect value={form.startTime} onChange={v => set('startTime', v)} label={dict.startTime} />
         </div>
         <div>
           <label className={label}>{dict.endTime}</label>
-          <input type="time" value={form.endTime} onChange={e => set('endTime', e.target.value)} className={cls} />
+          <TimeSelect value={form.endTime} onChange={v => set('endTime', v)} label={dict.endTime} />
         </div>
       </div>
 

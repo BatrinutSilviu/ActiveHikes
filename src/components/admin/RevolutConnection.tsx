@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { listRevolutInstitutions, connectRevolut, disconnectRevolut, syncRevolutNow } from '@/app/actions/bankConnection'
 import { Link2, RefreshCw, Unlink } from 'lucide-react'
+import { DATE_LOCALE, EVENT_TZ } from '@/lib/dates'
 
 type Connection = {
   status: 'pending' | 'linked' | 'expired'
@@ -36,7 +37,7 @@ type Dict = {
   connectError: string
 }
 
-export default function RevolutConnection({ connection, dict, locale }: { connection: Connection; dict: Dict; locale: string }) {
+export default function RevolutConnection({ connection, dict }: { connection: Connection; dict: Dict }) {
   const [institutions, setInstitutions] = useState<{ id: string; name: string }[] | null>(null)
   const [selectedId, setSelectedId] = useState('')
   const [error, setError] = useState('')
@@ -90,8 +91,7 @@ export default function RevolutConnection({ connection, dict, locale }: { connec
     })
   }
 
-  const dateLocale = locale === 'en' ? 'en-GB' : 'ro-RO'
-  const formatDate = (iso: string | null) => iso ? new Date(iso).toLocaleString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : dict.never
+  const formatDate = (iso: string | null) => iso ? new Date(iso).toLocaleString(DATE_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: EVENT_TZ }) : dict.never
 
   const isLinked = connection?.status === 'linked'
 

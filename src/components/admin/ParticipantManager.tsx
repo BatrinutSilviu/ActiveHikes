@@ -6,6 +6,7 @@ import PhoneContact from './PhoneContact'
 import type { CarTrip } from '@/lib/carTrip'
 import { updateParticipantStatus, confirmAllPending, adminAddParticipant, adminImportParticipant, removeFriend } from '@/app/actions/participants'
 import { Check, X, List, CheckCheck, Car, Timer, UserPlus, UserMinus } from 'lucide-react'
+import { DATE_LOCALE, EVENT_TZ } from '@/lib/dates'
 
 type ParticipantStatus = 'pending' | 'confirmed' | 'rejected' | 'waitlist'
 
@@ -266,11 +267,11 @@ export default function ParticipantManager({
                 )}
                 <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                   <span className="text-stone-400 text-xs">
-                    {dict.joined} {new Date(p.joinedAt).toLocaleDateString()} {new Date(p.joinedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
+                    {dict.joined} {new Date(p.joinedAt).toLocaleDateString(DATE_LOCALE, { timeZone: EVENT_TZ })} {new Date(p.joinedAt).toLocaleTimeString(DATE_LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: EVENT_TZ })}
                   </span>
                   {p.status === 'pending' && p.paymentDeadline && (
                     <span className="inline-flex items-center gap-1 text-xs bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full">
-                      <Timer size={11} /> {dict.payBy} {new Date(p.paymentDeadline).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false })}
+                      <Timer size={11} /> {dict.payBy} {new Date(p.paymentDeadline).toLocaleTimeString(DATE_LOCALE, { hour: '2-digit', minute: '2-digit', timeZone: EVENT_TZ })}
                     </span>
                   )}
                   {p.bringsCar && (

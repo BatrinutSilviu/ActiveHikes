@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { apiFetch } from '@/lib/net'
+import { EVENT_TZ, eventDay, previousDay } from '@/lib/dates'
 
 // The chat of an event of any type (hike, via ferrata or general event) (api/events/[id]/chat): the newest page of messages, refreshed every few
 // seconds while it's open; older pages load when the reader asks. Participants and organisers write.
@@ -129,14 +130,13 @@ export default function EventChat({ eventId, userId, isAdmin, lang, locale, dict
     }
   }
 
-  const time = (d: Date) => d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  const time = (d: Date) => d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', timeZone: EVENT_TZ })
   const day = (d: Date) => {
-    const today = new Date()
-    const yesterday = new Date(today)
-    yesterday.setDate(today.getDate() - 1)
-    if (d.toDateString() === today.toDateString()) return dict.today
-    if (d.toDateString() === yesterday.toDateString()) return dict.yesterday
-    return d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })
+    const today = eventDay(new Date())
+    const dDay = eventDay(d)
+    if (dDay === today) return dict.today
+    if (dDay === previousDay(today)) return dict.yesterday
+    return d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: EVENT_TZ })
   }
 
   if (!data) return null
@@ -183,7 +183,7 @@ export default function EventChat({ eventId, userId, isAdmin, lang, locale, dict
         {messages.map((m, i) => {
           const at = new Date(m.createdAt)
           const prev = messages[i - 1]
-          const newDay = !prev || new Date(prev.createdAt).toDateString() !== at.toDateString()
+          const newDay = !prev || eventDay(new Date(prev.createdAt)) !== eventDay(at)
           const mine = !!userId && m.user?.id === userId && m.fromAdmin === isAdmin
           const sameAuthor = !newDay && prev && prev.fromAdmin === m.fromAdmin && prev.user?.id === m.user?.id
           const canDelete = isAdmin || (data.open && mine && !m.fromAdmin)
