@@ -14,6 +14,7 @@ import { AdminPreviewBar, EventHero, InfoCard, WhatsAppGroupLink } from '@/compo
 import { PaymentInstructions, PriceSummary } from '@/components/events/EventPayment'
 import EssentialsSection from '@/components/hikes/EssentialsSection'
 import EventChat from '@/components/generalEvents/EventChat'
+import EventAttendees from '@/components/events/EventAttendees'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { waitlistOverduePending } from '@/lib/expireParticipants'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
@@ -169,6 +170,21 @@ export default async function GeneralEventPage({ params, searchParams }: {
 
         <div className="order-4 lg:col-start-1 lg:col-span-2 lg:row-start-2 space-y-8">
           <EssentialsSection items={event.essentials} title={de.whatToBring} />
+          <EventAttendees
+            // Names only for logged-in members: a shared link opened without an account shows a login link.
+            participants={session ? event.participants : null}
+            viewerId={session?.user?.id ?? null}
+            loginHref={`/${lang}/auth/login?callbackUrl=${encodeURIComponent(`/${lang}/events/${event.id}`)}`}
+            dict={{
+              title: de.whosComing,
+              waitlistTitle: de.waitlistTitle,
+              loginToSee: de.loginToSee,
+              noConfirmedYet: d.hikeDetail.noConfirmedYet,
+              pendingCount: d.hikeDetail.pendingCount,
+              friendOf: d.hikeDetail.carpool.friendOf,
+              you: d.hikeDetail.you,
+            }}
+          />
           <EventChat
             // A new key when the viewer signs up or leaves, so the chat loads again with their access.
             key={userParticipation?.status ?? 'none'}

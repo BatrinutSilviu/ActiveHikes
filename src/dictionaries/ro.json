@@ -1226,6 +1226,9 @@
       "whatToBring": "Ce să aduci",
       "openInMaps": "Deschide în Hărți",
       "confirmsAtOncePaymentDesc": "Nu trebuie să plătești ca să primești un loc. Plătește {fee} RON în unul din conturile de mai jos sau în ziua meciului.",
+      "whosComing": "Cine vine",
+      "waitlistTitle": "Listă de așteptare",
+      "loginToSee": "Autentifică-te ca să vezi cine vine",
       "advanceNote": "Plătești acum {advance} RON ca să-ți confirmi locul; restul ({rest} RON) în ziua evenimentului.",
       "priceNote": "Prețul include închirierea terenului sau a sălii și taxa de comunitate și poate varia în funcție de numărul de participanți."
     },
