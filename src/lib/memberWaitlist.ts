@@ -5,8 +5,9 @@ import { revalidateParticipantCountPaths } from '@/lib/revalidateHike'
 import { groupIntoUnits } from '@/lib/participantPairs'
 
 /**
- * A free member event whose confirmed list has room again: the waitlist moves up in the order people
- * signed up, as long as each (with their friend) fits.
+ * An event that confirms sign-ups at once (a member's free event, a football match) whose confirmed
+ * list has room again: the waitlist moves up in the order people signed up, as long as each (with
+ * their friend) fits.
  */
 export async function promoteFromWaitlist(hikeId: string) {
   const ids = await prisma.$transaction(async (tx) => {

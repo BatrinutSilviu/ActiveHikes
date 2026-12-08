@@ -22,6 +22,7 @@ import { DATE_LONG_WITH_WEEKDAY, formatHikeDate } from '@/lib/dates'
 import { priceOrFree } from '@/lib/money'
 import { participantStats, waitlistPosition } from '@/lib/participantStats'
 import { spotsApiUrl } from '@/lib/eventPaths'
+import { confirmsAtOnce } from '@/lib/sportCategories'
 
 // A general event (a run, a workshop, a party…): its details, signing up, paying, and its chat.
 export default async function GeneralEventPage({ params, searchParams }: {
@@ -70,6 +71,7 @@ export default async function GeneralEventPage({ params, searchParams }: {
   const isUpcoming = event.status === 'upcoming' || (event.status === 'draft' && isAdmin)
   const totalPrice = Number(event.entryFee)
   const confirmationPrice = getConfirmationPrice(event)
+  const atOnce = confirmsAtOnce(event)
 
   const dd = d.viaFerrataDetail
   const de = d.events.detail
@@ -160,7 +162,7 @@ export default async function GeneralEventPage({ params, searchParams }: {
               lang={lang}
               withCar={false}
               // The organiser can't drop out of their own event, only cancel it.
-              canLeaveConfirmed={event.byMember && !isOrganizer}
+              canLeaveConfirmed={atOnce && !isOrganizer}
             />
           </div>
         )}
@@ -187,7 +189,7 @@ export default async function GeneralEventPage({ params, searchParams }: {
               amount={confirmationPrice * priceMultiplier}
               hasFriend={hasFriend}
               note={totalPrice > confirmationPrice ? dd.remainingNote : null}
-              dict={dd}
+              dict={atOnce ? { ...dd, paymentDesc: de.confirmsAtOncePaymentDesc } : dd}
             />
           )}
         </div>

@@ -9,6 +9,7 @@ Group hike management app for a hiking community. Silviu is the sole admin/organ
 - **Admin** creates hikes with: destination, date, entry fee, participant limit, starting point, duration, camping/accommodation info, cover photo, approximate GPX route, external photo album link
 - **Users** sign up (email+password or Google OAuth — full name mandatory; password sign-ups must open an emailed confirmation link before they can log in), browse hikes, and click "Register"
 - **Join flow**: user registers → status `pending` → user pays the entry fee to one of the bank accounts shown on the hike page → admin confirms the payment manually → status `confirmed`
+- **Football matches** (kind Football, also when the admin creates them): no payment is needed to confirm. Sign-ups are confirmed at once while there are spots, confirmed players can drop out until the match, and the waitlist then moves up on its own (`confirmsAtOnce` in src/lib/sportCategories.ts). The price is paid by transfer or on the day, and the admin checks it outside the app (the bank sync doesn't match it).
 - **Waitlist**: once the participant limit is hit, new registrations go to `waitlist` automatically; admin can promote them manually
 - **After the hike**: admin uploads featured photos (shown in a gallery on the hike page), pastes a Google Photos link for the full album, uploads the actual GPX track, and marks the hike as `completed`
 - **Users** see their registrations and status on their profile page

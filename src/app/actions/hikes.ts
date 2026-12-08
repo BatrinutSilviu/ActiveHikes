@@ -5,7 +5,7 @@ import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { Difficulty, HikeStatus, HikeType } from '@prisma/client'
-import { cleanPitch } from '@/lib/sportCategories'
+import { cleanPitch, confirmsAtOnce } from '@/lib/sportCategories'
 import { revalidateLocalePaths } from '@/lib/i18n'
 import { PAYMENT_WINDOW_MS } from '@/lib/expireParticipants'
 import { syncHikeRooms } from '@/lib/rooms'
@@ -92,8 +92,8 @@ export async function joinHike(
 
   await prisma.$transaction(async (tx) => {
     // Lock the hike row so concurrent joins are serialized
-    const hikes = await tx.$queryRaw<{ maxParticipants: number; status: string; date: Date; endDate: Date | null; meetingTime: string | null; durationHours: string | null; byMember: boolean }[]>`
-      SELECT "maxParticipants", "status", "date", "endDate", "meetingTime", "durationHours"::text AS "durationHours", "byMember" FROM "Hike" WHERE id = ${hikeId} FOR UPDATE
+    const hikes = await tx.$queryRaw<{ maxParticipants: number; status: string; date: Date; endDate: Date | null; meetingTime: string | null; durationHours: string | null; byMember: boolean; category: string | null }[]>`
+      SELECT "maxParticipants", "status", "date", "endDate", "meetingTime", "durationHours"::text AS "durationHours", "byMember", "category" FROM "Hike" WHERE id = ${hikeId} FOR UPDATE
     `
     if (!hikes.length) throw new Error('Hike not found')
     if (hikes[0].status === 'draft' && !isAdmin) throw new Error('Hike not found')
@@ -108,8 +108,8 @@ export async function joinHike(
 
     const neededSpots = trimmedFriendName ? 2 : 1
     const isFull = confirmed + neededSpots > hikes[0].maxParticipants
-    // A member's event is free: a spot is yours as soon as you sign up, no payment to wait for.
-    const status = isAdmin ? 'confirmed' : isFull ? 'waitlist' : hikes[0].byMember ? 'confirmed' : 'pending'
+    // A member's event or a football match: a spot is yours as soon as you sign up, no payment to wait for.
+    const status = isAdmin ? 'confirmed' : isFull ? 'waitlist' : confirmsAtOnce(hikes[0]) ? 'confirmed' : 'pending'
     const confirmedAt = status === 'confirmed' ? new Date() : undefined
     const paymentDeadline = status === 'pending' ? new Date(Date.now() + PAYMENT_WINDOW_MS) : null
 
@@ -163,21 +163,25 @@ export async function cancelRegistration(hikeId: string) {
 
   const participation = await prisma.hikeParticipant.findUnique({
     where: { hikeId_userId: { hikeId, userId: session.user.id } },
-    select: { id: true, status: true, friend: { select: { id: true } }, hike: { select: { byMember: true, createdById: true } } },
+    select: { id: true, status: true, friend: { select: { id: true } }, hike: { select: { byMember: true, category: true, createdById: true, status: true, date: true, endDate: true, meetingTime: true, durationHours: true } } },
   })
 
   if (!participation) throw new Error('Registration not found')
   if (participation.hike.byMember && participation.hike.createdById === session.user.id) {
     throw new Error('You organise this event — cancel it instead')
   }
-  // A paid spot can't just be dropped; a member's event is free, so anyone can drop out of it.
-  const byMember = participation.hike.byMember
-  if (participation.status === 'confirmed' && !byMember) throw new Error('Confirmed registrations cannot be cancelled')
+  // A paid spot can't just be dropped; where spots are confirmed at once (a member's event, football),
+  // anyone can drop out and the waitlist moves up.
+  const canLeave = confirmsAtOnce(participation.hike)
+  if (participation.status === 'confirmed' && !canLeave) throw new Error('Confirmed registrations cannot be cancelled')
+  // Once it has happened (or was cancelled), the list of who went stays as it is: no dropping out, no one moved up.
+  const { hike } = participation
+  if (participation.status === 'confirmed' && isPastEvent(hike.status, hike.date, hike.endDate, hike)) throw new Error('Registration is closed')
 
   // Their friend goes with them (deleted along with the sign-up).
   await logged([participation.id, participation.friend?.id], { action: 'cancelled', actor: selfActor },
     () => prisma.hikeParticipant.delete({ where: { id: participation.id } }))
-  if (byMember && participation.status === 'confirmed') await promoteFromWaitlist(hikeId)
+  if (canLeave && participation.status === 'confirmed') await promoteFromWaitlist(hikeId)
 
   revalidateParticipantCountPaths(hikeId)
 }

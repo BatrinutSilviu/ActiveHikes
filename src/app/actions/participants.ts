@@ -7,6 +7,7 @@ import { groupIntoUnits } from '@/lib/participantPairs'
 import { revalidateParticipantCountPaths } from '@/lib/revalidateHike'
 import { confirmParticipant } from '@/lib/participantConfirm'
 import { requireAdmin, requireEventManager } from '@/lib/session'
+import { confirmsAtOnce } from '@/lib/sportCategories'
 import { adminActor, logged, managerActor, snapshotParticipants, writeParticipantLog } from '@/lib/participantLog'
 
 export async function updateParticipantStatus(
@@ -17,7 +18,6 @@ export async function updateParticipantStatus(
   const session = await requireEventManager(hikeId)
   // An event's organiser only manages that event's sign-ups.
   await assertParticipantOf(participantId, hikeId)
-  const byMember = await isMemberEvent(hikeId)
 
   if (newStatus === 'confirmed') {
     await confirmParticipant(participantId, hikeId, { action: 'status', actor: managerActor(session) })
@@ -27,13 +27,14 @@ export async function updateParticipantStatus(
   // Just this person: a friend someone brought is confirmed, waitlisted or rejected on their own.
   const ids = [participantId]
   const before = await snapshotParticipants(ids)
+  // Member events and football matches have no payment to wait for, so nothing to expire.
+  const deadline = newStatus === 'pending' && !(await confirmsAtOnceById(hikeId))
 
   await prisma.hikeParticipant.updateMany({
     where: { id: { in: ids } },
     data: {
       status: newStatus,
-      // Free member events have nothing to pay, so nothing to expire.
-      paymentDeadline: newStatus === 'pending' && !byMember ? new Date(Date.now() + PAYMENT_WINDOW_MS) : null,
+      paymentDeadline: deadline ? new Date(Date.now() + PAYMENT_WINDOW_MS) : null,
       // No longer confirmed → free up the car seat they were occupying, so it
       // doesn't keep counting against the driver's capacity.
       carDriverParticipantId: null,
@@ -157,6 +158,7 @@ async function assertParticipantOf(participantId: string, hikeId: string) {
   if (!p || p.hikeId !== hikeId) throw new Error('Invalid participant')
 }
 
-async function isMemberEvent(hikeId: string) {
-  return !!(await prisma.hike.findUnique({ where: { id: hikeId }, select: { byMember: true } }))?.byMember
+async function confirmsAtOnceById(hikeId: string) {
+  const event = await prisma.hike.findUnique({ where: { id: hikeId }, select: { byMember: true, category: true } })
+  return !!event && confirmsAtOnce(event)
 }

@@ -1225,6 +1225,7 @@
       "kindLabel": "Kind of event",
       "whatToBring": "What to bring",
       "openInMaps": "Open in Maps",
+      "confirmsAtOncePaymentDesc": "No payment is needed to get your spot. Pay {fee} RON to one of these accounts, or on the day of the match.",
       "advanceNote": "Pay {advance} RON now to confirm your spot; the rest ({rest} RON) on the day.",
       "priceNote": "The price includes the venue rental and the community fee, and may vary depending on the number of participants."
     },

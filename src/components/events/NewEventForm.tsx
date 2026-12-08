@@ -99,7 +99,7 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
     if (!kind) return
     if (form.end_date && form.date && form.end_date < form.date) { setError(de.endBeforeStart); return }
     if (isEvent) {
-      const advance = num(form.advance_fee)
+      const advance = football ? undefined : num(form.advance_fee)
       if (advance != null && advance > (num(form.entry_fee) ?? 0)) { setError(de.advanceTooHigh); return }
       if (!form.end_date && form.meeting_time && form.end_time && toMinutes(form.end_time) <= toMinutes(form.meeting_time)) {
         setError(de.endBeforeStart); return
@@ -136,7 +136,8 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
             category: form.category.trim(),
             pitchSize: form.pitch_size, pitchSurface: form.pitch_surface,
             endTime: form.end_time || undefined,
-            advanceFee: num(form.advance_fee),
+            // A football match confirms spots at once, so it asks for no advance (lib/pricing).
+            advanceFee: football ? undefined : num(form.advance_fee),
             durationHours: eventDuration && eventDuration > 0 ? eventDuration : undefined,
           } : {
             startingPoint: form.starting_point || undefined,
@@ -269,7 +270,7 @@ export default function NewEventForm({ categories, fromManagement, paymentMethod
                     placeholder={isEvent ? de.pricePlaceholder : undefined} className={input} />
                 </Field>
               )}
-              {isEvent && (
+              {isEvent && !football && (
                 <Field label={de.advance}>
                   <input type="number" value={form.advance_fee} onChange={e => set('advance_fee', e.target.value)} min="0" step="1" placeholder={de.advancePlaceholder} className={input} />
                 </Field>

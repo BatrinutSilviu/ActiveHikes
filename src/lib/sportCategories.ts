@@ -26,6 +26,15 @@ export function isFootball(category: string | null | undefined): boolean {
   return category?.trim().toLowerCase() === 'football'
 }
 
+/**
+ * Events where a sign-up is confirmed at once (while there are spots), with no payment to wait for:
+ * a member's free event, and any football match (its price is paid by transfer or on the day).
+ * Confirmed people there can drop out themselves, and the waitlist then moves up on its own.
+ */
+export function confirmsAtOnce(event: { byMember: boolean; category: string | null }): boolean {
+  return event.byMember || isFootball(event.category)
+}
+
 /** The pitch fields to save for an event of this kind: both required for football, empty for any other kind. */
 export function cleanPitch(category: string | null | undefined, size: string | null | undefined, surface: string | null | undefined) {
   if (!isFootball(category)) return { pitchSize: null, pitchSurface: null }

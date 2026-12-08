@@ -123,7 +123,8 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
     setError('')
     setSuccess(false)
     const price = parseFloat(form.price) || 0
-    const advanceFee = form.advanceFee === '' ? null : parseFloat(form.advanceFee)
+    // A football match confirms spots at once, so it asks for no advance (lib/pricing).
+    const advanceFee = football || form.advanceFee === '' ? null : parseFloat(form.advanceFee)
     if (advanceFee != null && advanceFee > price) { setError(dict.advanceTooHigh); return }
     const endsEarly = form.endDate ? form.endDate < form.date
       : !!(form.startTime && form.endTime && toMinutes(form.endTime) <= toMinutes(form.startTime))
@@ -295,7 +296,7 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
         </div>
       </div>
 
-      <div className={`grid grid-cols-1 gap-3 ${member ? '' : 'sm:grid-cols-3'}`}>
+      <div className={`grid grid-cols-1 gap-3 ${member ? '' : football ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`}>
         <div>
           <label className={label}>{member ? dict.peopleNeeded ?? dict.maxParticipants : dict.maxParticipants}</label>
           <input type="number" value={form.maxParticipants} onChange={e => set('maxParticipants', e.target.value)} required min="1" max={member ? 499 : undefined} step="1" className={cls} />
@@ -306,10 +307,12 @@ export default function EventForm({ event, bankAccounts = [], categories = [], f
           <label className={label}>{dict.price}</label>
           <input type="number" value={form.price} onChange={e => set('price', e.target.value)} min="0" step="1" placeholder={dict.pricePlaceholder} className={cls} />
         </div>
+        {!football && (
         <div>
           <label className={label}>{dict.advance}</label>
           <input type="number" value={form.advanceFee} onChange={e => set('advanceFee', e.target.value)} min="0" step="1" placeholder={dict.advancePlaceholder} className={cls} />
         </div>
+        )}
         </>}
       </div>
 
