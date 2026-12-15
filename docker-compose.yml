@@ -37,6 +37,7 @@ services:
       EMAIL_FROM: ${EMAIL_FROM}
       ENABLE_BANKING_APPLICATION_ID: ${ENABLE_BANKING_APPLICATION_ID:-}
       ENABLE_BANKING_PRIVATE_KEY: ${ENABLE_BANKING_PRIVATE_KEY:-}
+      REVOLUT_SYNC: ${REVOLUT_SYNC:-}               # "on" runs the automatic payment check; empty = off
       REVOLUT_SYNC_INTERVAL_MS: ${REVOLUT_SYNC_INTERVAL_MS:-}
       # Push hikes to the management app (empty = off); the token is its INTEGRATION_TOKEN.
       MANAGEMENT_SYNC_URL: ${MANAGEMENT_SYNC_URL:-}

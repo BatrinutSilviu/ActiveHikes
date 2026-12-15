@@ -7,6 +7,10 @@ import { logger } from '@/lib/logger'
 // instances firing the same sync concurrently).
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return
+  // The automatic payment check (Open Banking via Enable Banking) runs only when switched on with
+  // REVOLUT_SYNC=on. Off by default: paused since 2026-12-15, while the bank link is closed — payments
+  // are confirmed by hand on the hike pages, as without it.
+  if (process.env.REVOLUT_SYNC !== 'on') return
 
   const { runPaymentSync } = await import('@/lib/revolutSync')
   // PSD2 caps unattended data fetches at 4/day per ASPSP — default to

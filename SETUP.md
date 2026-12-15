@@ -104,6 +104,7 @@ RESEND_API_KEY=your-resend-api-key
 EMAIL_FROM=ActiveHikes <noreply@yourdomain.com>
 ENABLE_BANKING_APPLICATION_ID=   # optional — enables Revolut auto-confirmation
 ENABLE_BANKING_PRIVATE_KEY=      # optional — enables Revolut auto-confirmation
+REVOLUT_SYNC=                    # optional — "on" runs the automatic payment check (off by default)
 REVOLUT_SYNC_INTERVAL_MS=        # optional, default 6h in ms — how often to poll for payments
 ```
 
@@ -125,7 +126,10 @@ app's id and `ENABLE_BANKING_PRIVATE_KEY` to the generated private key, with rea
 replaced by literal `\n` so it survives as a single-line env var. Without these two vars set,
 the feature is simply inactive — nothing else changes. After deploying, connect the account
 once from `/admin/bank-accounts`; the consent expires roughly every 90 days and needs
-reconnecting. Rate limits mean this checks for new payments every few hours, not instantly.
+reconnecting. The background check runs only with `REVOLUT_SYNC=on` (off by default, so a closed
+or expired bank link doesn't raise an error every few hours); with it off, "Sync now" on
+`/admin/bank-accounts` still checks on demand. Rate limits mean the background check looks for
+new payments every few hours, not instantly.
 
 ### 4. Build and start
 
