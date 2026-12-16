@@ -124,12 +124,12 @@ whitelist your own Revolut account in Restricted Production mode — free, as lo
 only ever used against accounts you link yourself. Set `ENABLE_BANKING_APPLICATION_ID` to the
 app's id and `ENABLE_BANKING_PRIVATE_KEY` to the generated private key, with real newlines
 replaced by literal `\n` so it survives as a single-line env var. Without these two vars set,
-the feature is simply inactive — nothing else changes. After deploying, connect the account
-once from `/admin/bank-accounts`; the consent expires roughly every 90 days and needs
-reconnecting. The background check runs only with `REVOLUT_SYNC=on` (off by default, so a closed
-or expired bank link doesn't raise an error every few hours); with it off, "Sync now" on
-`/admin/bank-accounts` still checks on demand. Rate limits mean the background check looks for
-new payments every few hours, not instantly.
+the feature is simply inactive — nothing else changes. **The admin screens for it were removed on
+2026-12-16** (the Revolut connection card and "Payments to review" on `/admin/bank-accounts`, and the
+dashboard badge): the code behind them (`src/lib/revolutSync.ts`, `src/app/actions/bankConnection.ts`,
+the callback route, the tables) stays, but there's no way to connect an account or review payments from
+the app until those screens come back (they're in git history, commit 8dc9ce1). The background check
+runs only with `REVOLUT_SYNC=on` (off by default). Payments are confirmed by hand on the hike pages.
 
 ### 4. Build and start
 
