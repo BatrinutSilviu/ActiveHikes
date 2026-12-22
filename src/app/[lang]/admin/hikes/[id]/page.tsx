@@ -90,9 +90,9 @@ export default async function AdminHikePage({ params }: { params: Promise<{ lang
     <div className="max-w-5xl mx-auto px-4 py-10">
       <AdminEventHeader
         lang={lang}
+        type={hike.type}
         title={hike.title}
         subtitle={`${hike.destination} · ${formatHikeDate(hike.date, hike.endDate, d.locale, DATE_LONG)}`}
-        publicUrl={`/${lang}/hikes/${hike.id}`}
         statusControl={{ hikeId: hike.id, status: hike.status, isPast: isEventPast(hike.date, hike.endDate, hike), dict: d.admin.hikeStatus }}
         dict={da}
       />

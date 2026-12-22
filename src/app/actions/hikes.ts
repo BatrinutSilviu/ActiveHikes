@@ -10,6 +10,7 @@ import { revalidateLocalePaths } from '@/lib/i18n'
 import { PAYMENT_WINDOW_MS } from '@/lib/expireParticipants'
 import { syncHikeRooms } from '@/lib/rooms'
 import { revalidateParticipantCountPaths } from '@/lib/revalidateHike'
+import { requireAdmin } from '@/lib/session'
 import { notifyManagement } from '@/lib/managementSync'
 import { adminActor, logged, selfActor, snapshotParticipants, writeParticipantLog } from '@/lib/participantLog'
 import { promoteFromWaitlist } from '@/lib/memberWaitlist'
@@ -758,6 +759,69 @@ export async function createHike(data: {
 
   notifyManagement(hike.id) // drafts are synced too
   return hike.id
+}
+
+/**
+ * Copies an event to a new date as a draft and returns the copy's id. Everything describing the event is
+ * copied; what belongs to that one outing (sign-ups, gas costs, photos, the recorded route, the WhatsApp
+ * group) isn't. A member's event becomes an ordinary one of the admin's.
+ */
+export async function duplicateHike(hikeId: string, date: string): Promise<string> {
+  const session = await requireAdmin()
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Invalid date')
+  assertSaneDate(date)
+
+  const source = await prisma.hike.findUnique({
+    where: { id: hikeId },
+    include: {
+      bankAccounts: { select: { id: true, isActive: true } },
+      documents: { orderBy: { createdAt: 'asc' }, select: { name: true, url: true, requiresUpload: true, createdAt: true } },
+    },
+  })
+  if (!source) throw new Error('Event not found')
+
+  const newDate = new Date(date)
+  const { bankAccounts, documents, ...fields } = source
+  // The payment methods still in use. A member's event never has any, and an old one's may all be switched
+  // off since: those get every active one, like a new event, so a priced copy says where to pay.
+  const activeAccounts = bankAccounts.filter(a => a.isActive)
+  const useDefaultAccounts = source.byMember || (bankAccounts.length > 0 && !activeAccounts.length)
+  const copyAccounts = useDefaultAccounts
+    ? await prisma.bankAccount.findMany({ where: { isActive: true }, select: { id: true } })
+    : activeAccounts.map(a => ({ id: a.id }))
+  const copy = await prisma.hike.create({
+    data: {
+      ...fields,
+      id: undefined,
+      createdAt: undefined,
+      date: newDate,
+      // As many days long as the original.
+      endDate: source.endDate && new Date(newDate.getTime() + source.endDate.getTime() - source.date.getTime()),
+      status: 'draft',
+      byMember: false,
+      createdById: session.user.id,
+      gasCosts: undefined,
+      gpxActualUrl: null,
+      externalPhotosUrl: null,
+      whatsappGroupUrl: null,
+      bankAccounts: { connect: copyAccounts },
+      // createdAt is kept: it's what orders them.
+      documents: { create: documents },
+    },
+    select: { id: true },
+  })
+  if (source.type === 'hike') {
+    try {
+      await syncHikeRooms(copy.id, source)
+    } catch (err) {
+      // No half-made copy left behind: the admin is told to try again, which makes a new one.
+      await prisma.hike.delete({ where: { id: copy.id } }).catch(() => {})
+      throw err
+    }
+  }
+
+  notifyManagement(copy.id) // drafts are synced too
+  return copy.id
 }
 
 export async function updateHike(

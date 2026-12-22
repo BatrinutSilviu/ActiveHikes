@@ -102,9 +102,9 @@ export default async function AdminViaFerrataPage({ params }: { params: Promise<
     <div className="max-w-5xl mx-auto px-4 py-10">
       <AdminEventHeader
         lang={lang}
+        type={viaFerrata.type}
         title={viaFerrata.title}
         subtitle={`${viaFerrata.destination} · ${new Date(viaFerrata.date).toLocaleDateString(d.locale, DATE_LONG)}`}
-        publicUrl={`/${lang}/via-ferrata/${viaFerrata.id}`}
         statusControl={{ hikeId: viaFerrata.id, status: viaFerrata.status, isPast: isEventPast(viaFerrata.date, viaFerrata.endDate, viaFerrata), dict: d.admin.hikeStatus }}
         dict={da}
       />

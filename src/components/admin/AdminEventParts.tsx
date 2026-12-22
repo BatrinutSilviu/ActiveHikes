@@ -1,24 +1,26 @@
 // Pieces shared by the admin pages of a hike and of a Via Ferrata event.
 import Link from 'next/link'
 import { ArrowLeft, ChevronRight } from 'lucide-react'
-import type { ParticipantStatus } from '@prisma/client'
+import type { HikeType, ParticipantStatus } from '@prisma/client'
+import DuplicateEvent from '@/components/admin/DuplicateEvent'
 import HikeStatusControl from '@/components/admin/HikeStatusControl'
 import JoinButton from '@/components/events/join/JoinButton'
+import { EVENT_PATH } from '@/lib/eventPaths'
 import type { CarTripDict, JoinButtonDict, Registration } from '@/components/events/join/types'
 
-/** Back link, title with place and date, the public-page link and the status control. */
+/** Back link, title with place and date, the public-page link, duplicating and the status control. */
 export function AdminEventHeader({
   lang,
+  type,
   title,
   subtitle,
-  publicUrl,
   statusControl,
   dict,
 }: {
   lang: string
+  type: HikeType
   title: string
   subtitle: string
-  publicUrl: string
   statusControl: React.ComponentProps<typeof HikeStatusControl>
   dict: { backToDashboard: string; viewPublicPage: string }
 }) {
@@ -29,13 +31,16 @@ export function AdminEventHeader({
       </Link>
 
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-stone-900">{title}</h1>
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-stone-900 break-words">{title}</h1>
           <p className="text-stone-500 mt-1">{subtitle}</p>
         </div>
-        <Link href={publicUrl} className="text-emerald-600 hover:underline text-sm font-medium" target="_blank">
-          {dict.viewPublicPage}
-        </Link>
+        <div className="flex flex-col items-start sm:items-end gap-3 sm:shrink-0">
+          <Link href={`/${lang}/${EVENT_PATH[type]}/${statusControl.hikeId}`} className="text-emerald-600 hover:underline text-sm font-medium" target="_blank">
+            {dict.viewPublicPage}
+          </Link>
+          <DuplicateEvent eventId={statusControl.hikeId} type={type} />
+        </div>
       </div>
 
       <div className="mb-8">

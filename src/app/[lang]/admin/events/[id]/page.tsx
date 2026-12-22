@@ -51,9 +51,9 @@ export default async function AdminGeneralEventPage({ params }: { params: Promis
     <div className="max-w-5xl mx-auto px-4 py-10">
       <AdminEventHeader
         lang={lang}
+        type={event.type}
         title={event.title}
         subtitle={`${event.category ? `${event.category} · ` : ''}${event.destination} · ${formatHikeDate(event.date, event.endDate, d.locale, DATE_LONG)}${timing}`}
-        publicUrl={`/${lang}/events/${event.id}`}
         statusControl={{ hikeId: event.id, status: event.status, isPast: isEventPast(event.date, event.endDate, event), dict: d.admin.hikeStatus }}
         dict={da}
       />

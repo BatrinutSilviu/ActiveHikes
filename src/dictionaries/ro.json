@@ -901,6 +901,14 @@
       "cancelled": "Anulată",
       "error": "A apărut o eroare"
     },
+    "duplicate": {
+      "button": "Duplică",
+      "newDate": "Data nouă",
+      "hint": "Creează o ciornă cu aceleași detalii. Înscrierile, pozele din galerie și linkul de WhatsApp nu se copiază.",
+      "create": "Creează copia",
+      "cancel": "Renunță",
+      "error": "Evenimentul nu a putut fi duplicat. Încearcă din nou."
+    },
     "participantLog": {
       "title": "Istoric participanți",
       "subtitle": "Tot ce s-a întâmplat cu fiecare înscriere — inclusiv cei care au renunțat sau au fost scoși.",

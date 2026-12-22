@@ -901,6 +901,14 @@
       "cancelled": "Cancelled",
       "error": "Something went wrong"
     },
+    "duplicate": {
+      "button": "Duplicate",
+      "newDate": "New date",
+      "hint": "Makes a draft with the same details. Sign-ups, gallery photos and the WhatsApp link aren't copied.",
+      "create": "Create copy",
+      "cancel": "Cancel",
+      "error": "Couldn't duplicate the event. Please try again."
+    },
     "participantLog": {
       "title": "Participant history",
       "subtitle": "Everything that happened to each sign-up — including people who dropped out or were removed.",

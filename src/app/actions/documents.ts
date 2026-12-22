@@ -77,9 +77,10 @@ export async function deleteDocument(documentId: string, hikeId: string) {
   const document = await prisma.hikeDocument.findUnique({ where: { id: documentId } })
   if (!document) return
 
-  await removeUpload(document.url)
-
   await prisma.hikeDocument.delete({ where: { id: documentId } })
+  // A duplicated event's documents share the original's files (duplicateHike): keep one still in use.
+  if (!(await prisma.hikeDocument.count({ where: { url: document.url } }))) await removeUpload(document.url)
+
   revalidateLocalePaths(`/admin/hikes/${hikeId}`, revalidatePath)
   revalidateLocalePaths(`/admin/via-ferrata/${hikeId}`, revalidatePath)
   revalidateLocalePaths(`/hikes/${hikeId}`, revalidatePath)
