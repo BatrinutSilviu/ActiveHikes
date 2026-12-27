@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import { eventMetadata } from '@/lib/seo'
+import EventJsonLd from '@/components/events/EventJsonLd'
 import { withDefaultCovers } from '@/lib/categoryCovers'
 import { prisma } from '@/lib/db'
 import { getServerSession } from 'next-auth'
@@ -24,6 +27,11 @@ import { priceOrFree } from '@/lib/money'
 import { participantStats, waitlistPosition } from '@/lib/participantStats'
 import { spotsApiUrl } from '@/lib/eventPaths'
 import { confirmsAtOnce } from '@/lib/sportCategories'
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
+  const { lang, id } = await params
+  return eventMetadata('event', lang, id)
+}
 
 // A general event (a run, a workshop, a party…): its details, signing up, paying, and its chat.
 export default async function GeneralEventPage({ params, searchParams }: {
@@ -83,6 +91,7 @@ export default async function GeneralEventPage({ params, searchParams }: {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
+      <EventJsonLd type="event" lang={lang} id={id} />
       <AdminPreviewBar isAdmin={isAdmin} isPreviewMode={isPreviewMode} eventUrl={`/${lang}/events/${event.id}`} dict={dd} />
       {event.byMember && (isOrganizer || isAdmin) && !isPreviewMode && (
         <div className="flex justify-end mb-4">

@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import type { Prisma } from '@prisma/client'
@@ -17,6 +19,13 @@ function typeWhere(type: string | undefined): Prisma.HikeWhereInput {
   if (!type) return {}
   if (type === 'hike' || type === 'via_ferrata') return { type }
   return { type: 'event', category: { equals: type, mode: 'insensitive' } }
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  if (!hasLocale(lang)) return {}
+  const d = await getDictionary(lang)
+  return pageMetadata(lang, '/events', { title: d.events.list.title, description: d.events.list.subtitle })
 }
 
 export default async function EventsPage({

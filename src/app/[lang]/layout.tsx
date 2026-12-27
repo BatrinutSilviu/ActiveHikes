@@ -3,12 +3,21 @@ import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import { BRAND_NAME } from '@/components/BrandMark'
 import Providers from '@/components/Providers'
-import { hasLocale } from '@/lib/i18n'
+import { getDictionary, hasLocale } from '@/lib/i18n'
+import { SITE_URL } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 
-export const metadata: Metadata = {
-  title: BRAND_NAME,
-  description: 'Sports, hikes, via ferratas and community events in Timișoara — see what\'s coming up and sign up.',
+// For pages without their own (sign-in, profile, admin): the site's; no address, so none claims to be another page.
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  if (!hasLocale(lang)) return {}
+  return {
+    title: BRAND_NAME,
+    description: (await getDictionary(lang)).home.heroSubtitle,
+    metadataBase: new URL(SITE_URL),
+    openGraph: { type: 'website', siteName: BRAND_NAME, images: ['/og.png'] },
+    twitter: { card: 'summary_large_image' },
+  }
 }
 
 export default async function LocaleLayout({

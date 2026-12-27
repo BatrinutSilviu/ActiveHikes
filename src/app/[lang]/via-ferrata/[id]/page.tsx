@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import { eventMetadata } from '@/lib/seo'
+import EventJsonLd from '@/components/events/EventJsonLd'
 import { prisma } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -22,6 +25,11 @@ import { DATE_LONG_WITH_WEEKDAY } from '@/lib/dates'
 import { priceOrFree } from '@/lib/money'
 import { participantStats, waitlistPosition } from '@/lib/participantStats'
 import { spotsApiUrl } from '@/lib/eventPaths'
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
+  const { lang, id } = await params
+  return eventMetadata('via_ferrata', lang, id)
+}
 
 export default async function ViaFerrataDetailPage({ params, searchParams }: {
   params: Promise<{ lang: string; id: string }>
@@ -88,6 +96,7 @@ export default async function ViaFerrataDetailPage({ params, searchParams }: {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
+      <EventJsonLd type="via_ferrata" lang={lang} id={id} />
       <AdminPreviewBar isAdmin={isAdmin} isPreviewMode={isPreviewMode} eventUrl={`/${lang}/via-ferrata/${viaFerrata.id}`} dict={dd} />
       <EventHero
         title={viaFerrata.title}

@@ -1,3 +1,5 @@
+import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { prisma } from '@/lib/db'
 import AnyEventCard, { toAnyEventCardData } from '@/components/events/AnyEventCard'
@@ -17,6 +19,13 @@ async function getUpcomingEvents() {
   })
   const next = events.filter(e => !isPastEvent(e.status, e.date, e.endDate)).slice(0, 6)
   return (await withDefaultCovers(next)).map(toAnyEventCardData)
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  if (!hasLocale(lang)) return {}
+  const d = await getDictionary(lang)
+  return pageMetadata(lang, '', { title: lang === 'ro' ? 'Evenimente sportive și drumeții în Timișoara' : 'Sports events and hikes in Timișoara', description: d.home.heroSubtitle })
 }
 
 export default async function HomePage({ params }: { params: Promise<{ lang: string }> }) {

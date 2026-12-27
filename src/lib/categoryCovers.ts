@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { prisma } from '@/lib/db'
 
 // Default cover photos per kind of general event (see EventCategoryCover in the schema): a general
@@ -17,8 +18,8 @@ export async function withDefaultCovers<T extends CoverRow>(rows: T[]): Promise<
     ? { ...r, coverImageUrl: covers[coverKey(r.category)] } : r)
 }
 
-/** Every default cover, keyed by the kind's name in lower case. */
-export async function allCategoryCovers(): Promise<Record<string, string>> {
+/** Every default cover, keyed by the kind's name in lower case. Read once per request. */
+export const allCategoryCovers = cache(async (): Promise<Record<string, string>> => {
   const rows = await prisma.eventCategoryCover.findMany()
   return Object.fromEntries(rows.map(r => [r.category, r.imageUrl]))
-}
+})

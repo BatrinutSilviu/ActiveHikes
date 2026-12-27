@@ -35,6 +35,9 @@ function contentSecurityPolicy(nonce: string) {
   ].join('; ')
 }
 
+// Pages for signed-in people, and signing in itself: search engines keep them out of their results.
+const NOT_FOR_SEARCH = /^\/(en|ro)\/(auth|onboarding|profile|admin)(\/|$)|\/(carpool|rooms|manage|new)$/
+
 export async function proxy(request: NextRequest) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
   const csp = contentSecurityPolicy(nonce)
@@ -103,6 +106,7 @@ export async function proxy(request: NextRequest) {
 
   const res = next()
   res.headers.set('x-locale', locale)
+  if (NOT_FOR_SEARCH.test(pathname)) res.headers.set('X-Robots-Tag', 'noindex')
   return res
 }
 

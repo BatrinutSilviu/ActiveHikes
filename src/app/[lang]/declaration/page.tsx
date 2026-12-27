@@ -1,7 +1,16 @@
+import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import LegalPage from '@/components/LegalPage'
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params
+  if (!hasLocale(lang)) return {}
+  const d = await getDictionary(lang)
+  return pageMetadata(lang, '/declaration', { title: d.declaration.title, description: d.declaration.intro })
+}
 
 // The self-declaration ("declarație pe proprie răspundere", health included) ticked at every sign-up;
 // the tick's time is kept on the sign-up (HikeParticipant.agreedToTermsAt).

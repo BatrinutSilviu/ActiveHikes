@@ -1,3 +1,6 @@
+import type { Metadata } from 'next'
+import { eventMetadata } from '@/lib/seo'
+import EventJsonLd from '@/components/events/EventJsonLd'
 import { prisma } from '@/lib/db'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
@@ -30,6 +33,11 @@ const DIFFICULTY_COLORS: Record<string, string> = {
   medium: 'text-yellow-700 bg-yellow-100',
   medium_hard: 'text-orange-700 bg-orange-100',
   hard: 'text-red-700 bg-red-100',
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
+  const { lang, id } = await params
+  return eventMetadata('hike', lang, id)
 }
 
 export default async function HikeDetailPage({ params, searchParams }: {
@@ -109,6 +117,7 @@ export default async function HikeDetailPage({ params, searchParams }: {
   // (details, registration, sidebar links, more details, photos, route).
   return (
     <div className="max-w-5xl mx-auto px-4 py-10">
+      <EventJsonLd type="hike" lang={lang} id={id} />
       <AdminPreviewBar isAdmin={isAdmin} isPreviewMode={isPreviewMode} eventUrl={`/${lang}/hikes/${hike.id}`} dict={dd} />
       {hike.status === 'draft' && (
         <div className="mb-6 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-4 py-3 text-sm font-medium">
