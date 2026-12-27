@@ -42,6 +42,8 @@ services:
       # Push hikes to the management app (empty = off); the token is its INTEGRATION_TOKEN.
       MANAGEMENT_SYNC_URL: ${MANAGEMENT_SYNC_URL:-}
       MANAGEMENT_SYNC_TOKEN: ${MANAGEMENT_SYNC_TOKEN:-}
+      # Where the padel tournaments are read from and open (empty = the live padel site).
+      PADEL_APP_URL: ${PADEL_APP_URL:-}
     volumes:
       - uploads_data:/app/public/uploads
     depends_on:

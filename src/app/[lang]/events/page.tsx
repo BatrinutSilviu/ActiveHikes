@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import type { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/db'
-import AnyEventCard, { toAnyEventCardData } from '@/components/events/AnyEventCard'
+import AnyEventCard, { toAnyEventCardData, withPadel } from '@/components/events/AnyEventCard'
 import { withDefaultCovers } from '@/lib/categoryCovers'
+import { PADEL_CATEGORY, padelCards } from '@/lib/padelTournaments'
 import EventListPage from '@/components/events/EventListPage'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { notFound } from 'next/navigation'
@@ -13,7 +14,8 @@ import { isPastEvent } from '@/lib/dates'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
 
 // Every kind of event in one list: hikes, via ferratas and the general ones (running, yoga…).
-// `?type=` narrows it to hike, via_ferrata or one kind of general event (its category).
+// `?type=` narrows it to hike, via_ferrata or one kind of general event (its category). The padel app's
+// upcoming tournaments are listed too (type padel); their cards open the padel site.
 
 function typeWhere(type: string | undefined): Prisma.HikeWhereInput {
   if (!type) return {}
@@ -40,7 +42,7 @@ export default async function EventsPage({
 
   await advanceEventStatuses()
   const filter = await searchParams
-  const [d, ownRows, categories] = await Promise.all([
+  const [d, ownRows, categories, padel] = await Promise.all([
     getDictionary(lang),
     prisma.hike.findMany({
       where: { status: { not: 'draft' }, ...typeWhere(filter.type) },
@@ -54,21 +56,24 @@ export default async function EventsPage({
       select: { category: true },
       orderBy: { category: 'asc' },
     }),
+    padelCards(),
   ])
+  const selected = filter.type?.toLowerCase()
+  const padelSelected = selected === PADEL_CATEGORY.toLowerCase()
 
   const rows = await withDefaultCovers(ownRows)
   const isPast = (r: (typeof rows)[number]) => isPastEvent(r.status, r.date, r.endDate)
   // Soonest first for what's coming, most recent first for the history.
-  const upcoming = rows.filter(r => !isPast(r)).reverse().map(toAnyEventCardData)
+  const upcoming = withPadel(rows.filter(r => !isPast(r)).reverse().map(toAnyEventCardData), !selected || padelSelected ? padel : [])
   const past = rows.filter(isPast).map(toAnyEventCardData)
 
   const types = [
     { value: undefined, label: d.events.list.filterAll },
     { value: 'hike', label: d.events.types.hike },
     { value: 'via_ferrata', label: d.events.types.via_ferrata },
+    ...(padel.length > 0 || padelSelected ? [{ value: PADEL_CATEGORY, label: PADEL_CATEGORY }] : []),
     ...categories.map(c => ({ value: c.category!, label: c.category! })),
   ]
-  const selected = filter.type?.toLowerCase()
 
   return (
     <EventListPage

@@ -4,9 +4,11 @@ import { ArrowLeft } from 'lucide-react'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { eventCategories } from '@/lib/eventCategories'
 import { allCategoryCovers } from '@/lib/categoryCovers'
+import { PADEL_CATEGORY } from '@/lib/padelTournaments'
 import EventPhotosClient from './client'
 
-// Default cover photo per kind of general event, used when an event is created without one.
+// Default cover photo per kind of general event, used when an event is created without one, and the one
+// shown on the padel tournaments.
 export default async function EventPhotosPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params
   if (!hasLocale(lang)) notFound()
@@ -21,9 +23,8 @@ export default async function EventPhotosPage({ params }: { params: Promise<{ la
       </Link>
       <h1 className="text-3xl font-black tracking-tight text-stone-900">{dp.title}</h1>
       <p className="text-stone-500 mt-1 mb-8 text-sm max-w-2xl">{dp.subtitle}</p>
-      {categories.length === 0
-        ? <p className="text-stone-500">{dp.noCategories}</p>
-        : <EventPhotosClient categories={categories} covers={covers} dict={dp} />}
+      {categories.length === 0 && <p className="text-stone-500 mb-6">{dp.noCategories}</p>}
+      <EventPhotosClient categories={[...categories, PADEL_CATEGORY]} covers={covers} dict={dp} />
     </div>
   )
 }

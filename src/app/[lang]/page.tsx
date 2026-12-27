@@ -2,23 +2,29 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 import Link from 'next/link'
 import { prisma } from '@/lib/db'
-import AnyEventCard, { toAnyEventCardData } from '@/components/events/AnyEventCard'
+import AnyEventCard, { toAnyEventCardData, withPadel } from '@/components/events/AnyEventCard'
 import { withDefaultCovers } from '@/lib/categoryCovers'
+import { padelCards } from '@/lib/padelTournaments'
 import { Mountain, ArrowRight } from 'lucide-react'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { notFound } from 'next/navigation'
 import { isPastEvent } from '@/lib/dates'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
 
-// The next events of every kind: hikes, via ferratas, runs, workshops…
+const SHOWN = 6
+
+// The next events of every kind: hikes, via ferratas, runs, workshops, padel tournaments…
 async function getUpcomingEvents() {
-  const events = await prisma.hike.findMany({
-    where: { status: { in: ['upcoming', 'ongoing'] } },
-    orderBy: { date: 'asc' },
-    include: { participants: { select: { status: true } } },
-  })
-  const next = events.filter(e => !isPastEvent(e.status, e.date, e.endDate)).slice(0, 6)
-  return (await withDefaultCovers(next)).map(toAnyEventCardData)
+  const [events, padel] = await Promise.all([
+    prisma.hike.findMany({
+      where: { status: { in: ['upcoming', 'ongoing'] } },
+      orderBy: { date: 'asc' },
+      include: { participants: { select: { status: true } } },
+    }),
+    padelCards(),
+  ])
+  const next = events.filter(e => !isPastEvent(e.status, e.date, e.endDate)).slice(0, SHOWN)
+  return withPadel((await withDefaultCovers(next)).map(toAnyEventCardData), padel).slice(0, SHOWN)
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {

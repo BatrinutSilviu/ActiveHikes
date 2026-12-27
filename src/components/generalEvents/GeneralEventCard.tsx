@@ -5,17 +5,21 @@ import { DATE_LOCALE, DATE_SHORT, formatHikeDate, isPastEvent } from '@/lib/date
 import { formatRon, priceOrFree } from '@/lib/money'
 import { getConfirmationPrice } from '@/lib/pricing'
 
-type GeneralEventCardData = {
+export type GeneralEventCardData = {
   id: string
+  /** Its page when it's in another app (a padel tournament); otherwise the event's page here. */
+  url?: string
   title: string
-  location: string
+  location: string | null
   category: string | null
   date: string
   endDate: string | null
   startTime: string | null
-  price: number
-  confirmationPrice: number
-  maxParticipants: number
+  /** null = no price is given. */
+  price: number | null
+  confirmationPrice: number | null
+  /** null = no spots to take (sign-ups closed, or a line-up set without them). */
+  maxParticipants: number | null
   durationHours: number | null
   status: string
   confirmedCount: number
@@ -57,22 +61,24 @@ export default function GeneralEventCard({ event, lang, dict }: { event: General
   const date = formatHikeDate(event.date, event.endDate, DATE_LOCALE, DATE_SHORT)
   return (
     <EventCard
-      href={`/${lang}/events/${event.id}`}
+      href={event.url ?? `/${lang}/events/${event.id}`}
+      external={!!event.url}
       title={event.title}
       location={event.location}
       coverImageUrl={event.coverImageUrl}
-      priceLabel={priceOrFree(event.confirmationPrice, dict.free)}
+      priceLabel={event.confirmationPrice === null ? null : priceOrFree(event.confirmationPrice, dict.free)}
       status={event.status}
       statusLabel={dict.status[event.status] ?? event.status}
       difficulty={event.category ? { label: event.category, className: 'text-violet-700' } : null}
-      priceNote={event.price > event.confirmationPrice && (
+      priceNote={event.price !== null && event.confirmationPrice !== null && event.price > event.confirmationPrice && (
         <div className="flex items-center gap-1 text-xs text-blue-600 font-semibold mb-2">
           <DollarSign size={12} /> {dict.totalPriceShort}: {formatRon(event.price)}
         </div>
       )}
       dateLabel={event.startTime ? `${date} · ${event.startTime}` : date}
       durationHours={event.durationHours}
-      isUpcoming={!isPastEvent(event.status, event.date, event.endDate)}
+      // Another app only lists what isn't over; a weekend tournament's second day is past its date.
+      isUpcoming={!!event.url || !isPastEvent(event.status, event.date, event.endDate)}
       confirmedCount={event.confirmedCount}
       maxParticipants={event.maxParticipants}
       waitlistCount={event.waitlistCount}

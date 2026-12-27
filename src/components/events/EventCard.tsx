@@ -1,6 +1,6 @@
 // The card used in event listings; HikeCard and ViaFerrataCard fill it in.
 import Link from 'next/link'
-import { Calendar, Users, Clock, ChevronRight, Mountain, MapPin } from 'lucide-react'
+import { ArrowUpRight, Calendar, Users, Clock, ChevronRight, Mountain, MapPin } from 'lucide-react'
 import UploadedImage from '@/components/UploadedImage'
 
 const STATUS_TEXT: Record<string, string> = {
@@ -15,6 +15,7 @@ export type CardBadge = { label: string; className: string | undefined }
 
 export default function EventCard({
   href,
+  external = false,
   title,
   location,
   coverImageUrl,
@@ -33,10 +34,13 @@ export default function EventCard({
   dict,
 }: {
   href: string
+  /** The card opens another site (marked with its own arrow). */
+  external?: boolean
   title: string
-  location: string
+  location: string | null
   coverImageUrl: string | null
-  priceLabel: string
+  /** null = no price is given. */
+  priceLabel: string | null
   status: string
   statusLabel: string
   difficulty?: CardBadge | null
@@ -48,11 +52,12 @@ export default function EventCard({
   durationHours: number | null
   isUpcoming: boolean
   confirmedCount: number
-  maxParticipants: number
+  /** null = no spots to take. */
+  maxParticipants: number | null
   waitlistCount: number
   dict: { full: string; went: string; onWaitlist: string }
 }) {
-  const isFull = maxParticipants - confirmedCount <= 0
+  const isFull = maxParticipants === null || maxParticipants - confirmedCount <= 0
 
   return (
     <Link href={href}
@@ -72,11 +77,13 @@ export default function EventCard({
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/5" />
 
         {/* Price badge — top right */}
-        <div className="absolute top-3.5 right-3.5">
-          <span className="bg-white text-stone-900 font-bold text-sm px-3 py-1.5 rounded-full shadow-md">
-            {priceLabel}
-          </span>
-        </div>
+        {priceLabel && (
+          <div className="absolute top-3.5 right-3.5">
+            <span className="bg-white text-stone-900 font-bold text-sm px-3 py-1.5 rounded-full shadow-md">
+              {priceLabel}
+            </span>
+          </div>
+        )}
 
         {/* Status + difficulty — top left */}
         <div className="absolute top-3.5 left-3.5 flex gap-1.5">
@@ -97,9 +104,11 @@ export default function EventCard({
           <h3 className="font-bold text-white text-lg leading-snug group-hover:text-emerald-300 transition-colors">
             {title}
           </h3>
-          <p className="text-white/60 text-sm flex items-center gap-1 mt-1">
-            <MapPin size={13} className="shrink-0" /> {location}
-          </p>
+          {location && (
+            <p className="text-white/60 text-sm flex items-center gap-1 mt-1">
+              <MapPin size={13} className="shrink-0" /> {location}
+            </p>
+          )}
         </div>
       </div>
 
@@ -129,7 +138,9 @@ export default function EventCard({
               )}
             </span>
           </div>
-          <ChevronRight size={17} className="text-stone-300 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />
+          {external
+            ? <ArrowUpRight size={17} className="shrink-0 text-stone-400 group-hover:text-emerald-500 transition-colors" />
+            : <ChevronRight size={17} className="text-stone-300 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition-all" />}
         </div>
       </div>
     </Link>
