@@ -1,7 +1,7 @@
 import { DollarSign } from 'lucide-react'
 import type { Hike } from '@prisma/client'
 import EventCard from '@/components/events/EventCard'
-import { DATE_LOCALE, DATE_SHORT, formatHikeDate, isPastEvent } from '@/lib/dates'
+import { DATE_SHORT, dateLocaleFor, formatHikeDate, isPastEvent } from '@/lib/dates'
 import { formatRon, priceOrFree } from '@/lib/money'
 import { getConfirmationPrice } from '@/lib/pricing'
 
@@ -58,7 +58,7 @@ export function toGeneralEventCardData(event: Hike & { participants: { status: s
 }
 
 export default function GeneralEventCard({ event, lang, dict }: { event: GeneralEventCardData; lang: string; dict: GeneralEventCardDict }) {
-  const date = formatHikeDate(event.date, event.endDate, DATE_LOCALE, DATE_SHORT)
+  const date = formatHikeDate(event.date, event.endDate, dateLocaleFor(lang), DATE_SHORT)
   return (
     <EventCard
       href={event.url ?? `/${lang}/events/${event.id}`}

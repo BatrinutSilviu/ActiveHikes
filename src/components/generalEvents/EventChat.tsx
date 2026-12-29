@@ -155,12 +155,14 @@ export default function EventChat({ eventId, userId, isAdmin, lang, locale, dict
   }
 
   const closes = new Date(data.closesAt)
+  // Mid-sentence, "Today" is lowercased; a date keeps its language's own capitals ("Sat 4 Sept", "sâm., 4 sept.").
+  const closesDay = eventDay(closes) === eventDay(new Date()) ? dict.today.toLowerCase() : day(closes)
   return (
     <section id="chat" className="bg-white border border-stone-100 rounded-2xl shadow-sm overflow-hidden scroll-mt-20">
       <div className="px-5 py-3 border-b border-stone-100 flex items-baseline justify-between gap-3">
         <p className="font-bold text-stone-800 whitespace-nowrap">💬 {dict.title}</p>
         <p className="text-xs text-stone-400 text-right">
-          {data.open ? dict.openUntil.replace('{when}', `${day(closes).toLowerCase()} ${time(closes)}`) : dict.closedOn}
+          {data.open ? dict.openUntil.replace('{when}', `${closesDay} ${time(closes)}`) : dict.closedOn}
         </p>
       </div>
 

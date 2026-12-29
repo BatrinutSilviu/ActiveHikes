@@ -1,8 +1,10 @@
 // Event times (meeting time, dates) are wall-clock times in Romania.
 export const EVENT_TZ = 'Europe/Bucharest'
 
-// Every date and time is shown Romanian-style ("6 dec. 2026", 24h "14:05"), on the English pages too.
+// Dates and times are day-first and 24h in both languages; the English pages use British English ("6 Dec 2026", "14:05"),
+// as American English would put the month first and add AM/PM. Same values as "locale" in the dictionaries.
 export const DATE_LOCALE = 'ro-RO'
+export const dateLocaleFor = (lang: string) => (lang === 'en' ? 'en-GB' : DATE_LOCALE)
 
 type EventTiming = {
   meetingTime?: string | null
@@ -80,7 +82,7 @@ export function isPastEvent(status: string, date: Date | string, endDate?: Date 
   return isEventPast(date, endDate, timing)
 }
 
-// Date styles used across the app (with DATE_LOCALE), e.g. "12 iun. 2027" / "12 iunie 2027" / "sâmbătă, 12 iunie 2027".
+// Date styles used across the app (with the page language's locale), e.g. in Romanian "12 iun. 2027" / "12 iunie 2027" / "sâmbătă, 12 iunie 2027".
 // Event dates are calendar days stored as UTC midnight, so they're read in UTC: no time zone can shift the day.
 export const DATE_SHORT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }
 export const DATE_LONG: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }

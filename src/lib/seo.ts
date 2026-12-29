@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import type { HikeType } from '@prisma/client'
 import { prisma } from '@/lib/db'
 import { withDefaultCovers } from '@/lib/categoryCovers'
-import { DATE_LOCALE, DATE_LONG, eventEndsAt, eventStartsAt, formatHikeDate, parseTimeOfDay } from '@/lib/dates'
+import { DATE_LONG, dateLocaleFor, eventEndsAt, eventStartsAt, formatHikeDate, parseTimeOfDay } from '@/lib/dates'
 import { EVENT_PATH } from '@/lib/eventPaths'
 import { BRAND_NAME } from '@/components/BrandMark'
 
@@ -38,7 +38,7 @@ type PublicEvent = NonNullable<Awaited<ReturnType<typeof publicEvent>>>
 /** What and where it is, then its own description, cut at a word to about what search results show. */
 function describe(e: PublicEvent, lang: string) {
   const kind = e.type === 'hike' ? (lang === 'ro' ? 'Drumeție' : 'Hike') : e.type === 'via_ferrata' ? 'Via ferrata' : e.category
-  const text = [[kind, e.destination, formatHikeDate(e.date, e.endDate, DATE_LOCALE, DATE_LONG)].filter(Boolean).join(' · '), e.description]
+  const text = [[kind, e.destination, formatHikeDate(e.date, e.endDate, dateLocaleFor(lang), DATE_LONG)].filter(Boolean).join(' · '), e.description]
     .filter(Boolean).join('. ').replace(/\s+/g, ' ').trim()
   return text.length <= 160 ? text : `${text.slice(0, 157).replace(/\s+\S*$/, '')}…`
 }
@@ -48,7 +48,7 @@ export async function eventMetadata(type: HikeType, lang: string, id: string): P
   const e = await publicEvent(type, id)
   if (!e) return { robots: { index: false } }
   return pageMetadata(lang, `/${EVENT_PATH[type]}/${e.id}`, {
-    title: `${e.title} – ${formatHikeDate(e.date, null, DATE_LOCALE, DATE_LONG)}`, description: describe(e, lang), image: e.coverImageUrl, index: !e.byMember,
+    title: `${e.title} – ${formatHikeDate(e.date, null, dateLocaleFor(lang), DATE_LONG)}`, description: describe(e, lang), image: e.coverImageUrl, index: !e.byMember,
   })
 }
 
