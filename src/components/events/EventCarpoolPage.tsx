@@ -9,6 +9,8 @@ import AttendeeSection from '@/components/hikes/AttendeeSection'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
 import { EVENT_PATH } from '@/lib/eventPaths'
+import { LISTED_PARTICIPANTS, withVisibleNames } from '@/lib/publicNames'
+import LoginForNames from './LoginForNames'
 
 /** The participants & carpool page of a hike or Via Ferrata event (/…/[id]/carpool). */
 export default async function EventCarpoolPage({ lang, id, type }: { lang: Locale; id: string; type: HikeType }) {
@@ -23,6 +25,7 @@ export default async function EventCarpoolPage({ lang, id, type }: { lang: Local
         title: true,
         status: true,
         participants: {
+          where: LISTED_PARTICIPANTS,
           select: { id: true, userId: true, status: true, friendName: true, hostParticipantId: true, bringsCar: true, carSeats: true, carTrip: true, carDriverParticipantId: true, user: { select: { name: true } } },
           orderBy: { joinedAt: 'asc' },
         },
@@ -49,7 +52,8 @@ export default async function EventCarpoolPage({ lang, id, type }: { lang: Local
 
       <AttendeeSection
         hikeId={event.id}
-        participants={event.participants}
+        // Without account ids: they'd reach the browser, and tie a visitor's "A.P." to the same person at other events.
+        participants={withVisibleNames(!!session, event.participants).map(p => ({ ...p, userId: undefined }))}
         userParticipantId={userParticipation?.id ?? null}
         userFriendParticipantId={friendParticipation?.id ?? null}
         isUpcoming={event.status === 'upcoming' || event.status === 'ongoing'}
@@ -63,6 +67,7 @@ export default async function EventCarpoolPage({ lang, id, type }: { lang: Local
           trip: d.carTrip,
         }}
       />
+      {!session && <LoginForNames lang={lang} path={`/${EVENT_PATH[type]}/${event.id}/carpool`} label={dd.loginForNames} />}
     </div>
   )
 }

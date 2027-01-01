@@ -18,6 +18,7 @@ import { PaymentInstructions, PriceSummary } from '@/components/events/EventPaym
 import EssentialsSection from '@/components/hikes/EssentialsSection'
 import EventChat from '@/components/generalEvents/EventChat'
 import EventAttendees from '@/components/events/EventAttendees'
+import LoginForNames from '@/components/events/LoginForNames'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { waitlistOverduePending } from '@/lib/expireParticipants'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
@@ -26,6 +27,7 @@ import { DATE_LONG_WITH_WEEKDAY, formatHikeDate } from '@/lib/dates'
 import { priceOrFree } from '@/lib/money'
 import { participantStats, waitlistPosition } from '@/lib/participantStats'
 import { spotsApiUrl } from '@/lib/eventPaths'
+import { visibleName, withVisibleNames } from '@/lib/publicNames'
 import { confirmsAtOnce } from '@/lib/sportCategories'
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string; id: string }> }): Promise<Metadata> {
@@ -129,7 +131,7 @@ export default async function GeneralEventPage({ params, searchParams }: {
             )}
             {event.byMember && event.createdBy?.name && (
               <InfoCard icon={<UserRound size={18} />} label={d.events.member.organizedBy}>
-                {event.createdBy.name}
+                {visibleName(!!session, event.createdBy.name)}
                 <span className="block text-sm text-stone-500 font-normal">{d.events.member.communityBadge}</span>
               </InfoCard>
             )}
@@ -180,14 +182,12 @@ export default async function GeneralEventPage({ params, searchParams }: {
         <div className="order-4 lg:col-start-1 lg:col-span-2 lg:row-start-2 space-y-8">
           <EssentialsSection items={event.essentials} title={de.whatToBring} />
           <EventAttendees
-            // Names only for logged-in members: a shared link opened without an account shows a login link.
-            participants={session ? event.participants : null}
+            participants={withVisibleNames(!!session, event.participants)}
             viewerId={session?.user?.id ?? null}
-            loginHref={`/${lang}/auth/login?callbackUrl=${encodeURIComponent(`/${lang}/events/${event.id}`)}`}
+            loginLink={!session && <LoginForNames lang={lang} path={`/events/${event.id}`} label={d.hikeDetail.loginForNames} />}
             dict={{
               title: de.whosComing,
               waitlistTitle: de.waitlistTitle,
-              loginToSee: de.loginToSee,
               noConfirmedYet: d.hikeDetail.noConfirmedYet,
               pendingCount: d.hikeDetail.pendingCount,
               friendOf: d.hikeDetail.carpool.friendOf,

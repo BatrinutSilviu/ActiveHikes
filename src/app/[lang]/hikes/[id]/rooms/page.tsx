@@ -5,9 +5,11 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import RoomJoinButton from '@/components/hikes/RoomJoinButton'
 import AttendeeGrid from '@/components/events/AttendeeGrid'
+import LoginForNames from '@/components/events/LoginForNames'
 import { ArrowLeft } from 'lucide-react'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
+import { visibleName } from '@/lib/publicNames'
 
 export default async function HikeRoomsPage({ params }: { params: Promise<{ lang: string; id: string }> }) {
   const { lang, id } = await params
@@ -107,14 +109,15 @@ export default async function HikeRoomsPage({ params }: { params: Promise<{ lang
                 ) : (
                   <AttendeeGrid variant="plain" people={room.occupants.map(o => ({
                     id: o.id,
-                    name: o.user?.name ?? o.friendName ?? '?',
+                    name: visibleName(!!session, o.user?.name ?? o.friendName) ?? '?',
                     tag: o.id === userParticipation?.id ? dd.you : null,
-                    note: o.hostParticipantId ? `${dd.carpool.friendOf} ${o.host?.user?.name ?? '?'}` : null,
+                    note: o.hostParticipantId ? `${dd.carpool.friendOf} ${visibleName(!!session, o.host?.user?.name) ?? '?'}` : null,
                   }))} />
                 )}
               </div>
             )
           })}
+          {!session && <LoginForNames lang={lang} path={`/hikes/${hike.id}/rooms`} label={dd.loginForNames} />}
         </div>
       )}
     </div>

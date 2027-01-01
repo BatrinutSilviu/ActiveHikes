@@ -1,3 +1,5 @@
+import { nameLetters } from '@/lib/initials'
+
 // Taken in turn, so people next to each other never share a colour.
 const AVATAR_COLORS = [
   'from-emerald-500 to-teal-600',
@@ -32,8 +34,6 @@ const STYLES = {
   plain: { grid: 'gap-x-2 gap-y-3', item: '', viewer: '', others: '', circle: '' },
 }
 
-const initial = (word: string | undefined) => [...(word ?? '')][0]?.toUpperCase() ?? ''
-
 /**
  * People in equal columns (two on phones, three from `sm`): a circle, the first name, the surname.
  * - `cards` (default): a white card each, with their initials in colour
@@ -58,7 +58,7 @@ export default function AttendeeGrid({ people, variant = 'cards' }: {
             {/* Initials only repeat the name; the place in line is read out, as the list has no other numbers. */}
             <span aria-hidden={variant !== 'queue'}
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold tracking-wide ${style.circle} ${variant === 'queue' ? 'bg-white text-stone-500 ring-1 ring-stone-300' : `bg-gradient-to-br text-white ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`}`}>
-              {variant === 'queue' ? i + 1 : <>{initial(firstNames)}{initial(surname)}</>}
+              {variant === 'queue' ? i + 1 : nameLetters(p.name).join('')}
             </span>
             <span className="min-w-0 text-[13px] sm:text-sm leading-tight [overflow-wrap:anywhere]">
               <span className="font-semibold text-stone-900">{firstNames}</span>
