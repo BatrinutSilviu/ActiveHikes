@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Users } from 'lucide-react'
 import type { ParticipantStatus } from '@prisma/client'
+import AttendeeGrid from './AttendeeGrid'
 
 type Attendee = {
   id: string
@@ -48,18 +49,14 @@ export default function EventAttendees({ participants, viewerId, loginHref, dict
 
 function AttendeeList({ participants, viewerId, dict }: { participants: Attendee[]; viewerId: string | null; dict: Dict }) {
   const byId = new Map(participants.map(p => [p.id, p]))
-  const label = (p: Attendee) => {
-    const name = p.user?.name ?? p.friendName ?? '?'
-    const host = p.hostParticipantId ? byId.get(p.hostParticipantId)?.user?.name ?? '?' : null
-    return (
-      <>
-        {viewerId && p.userId === viewerId ? `${name} (${dict.you})` : name}
-        {host && <span className="font-normal opacity-75"> ({dict.friendOf} {host})</span>}
-      </>
-    )
-  }
-  const confirmed = participants.filter(p => p.status === 'confirmed')
-  const waitlist = participants.filter(p => p.status === 'waitlist')
+  const describe = (p: Attendee) => ({
+    id: p.id,
+    name: p.user?.name ?? p.friendName ?? '?',
+    tag: viewerId && p.userId === viewerId ? dict.you : null,
+    note: p.hostParticipantId ? `${dict.friendOf} ${byId.get(p.hostParticipantId)?.user?.name ?? '?'}` : null,
+  })
+  const confirmed = participants.filter(p => p.status === 'confirmed').map(describe)
+  const waitlist = participants.filter(p => p.status === 'waitlist').map(describe)
   const pendingCount = participants.filter(p => p.status === 'pending').length
 
   return (
@@ -67,21 +64,13 @@ function AttendeeList({ participants, viewerId, dict }: { participants: Attendee
       {confirmed.length === 0 ? (
         <p className="text-stone-400 text-sm">{dict.noConfirmedYet}</p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
-          {confirmed.map(p => (
-            <li key={p.id} className="bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm font-medium px-3 py-1.5 rounded-full break-words max-w-full">
-              {label(p)}
-            </li>
-          ))}
-        </ul>
+        <AttendeeGrid people={confirmed} />
       )}
       {pendingCount > 0 && <p className="text-stone-400 text-xs">{pendingCount} {dict.pendingCount}</p>}
       {waitlist.length > 0 && (
-        <div>
-          <p className="text-xs text-stone-400 font-medium uppercase tracking-wide mb-1.5">{dict.waitlistTitle}</p>
-          <ol className="list-decimal list-inside space-y-1 text-sm text-stone-600">
-            {waitlist.map(p => <li key={p.id}>{label(p)}</li>)}
-          </ol>
+        <div className="pt-3">
+          <p className="text-xs text-stone-400 font-medium uppercase tracking-wide mb-2">{dict.waitlistTitle}</p>
+          <AttendeeGrid people={waitlist} variant="queue" />
         </div>
       )}
     </>

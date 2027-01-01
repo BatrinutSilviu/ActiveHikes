@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useState, useTransition } from 'react'
 import { assignCarDriver, assignFriendCarDriver } from '@/app/actions/hikes'
-import { Car, UserCheck, X } from 'lucide-react'
+import { Car, X } from 'lucide-react'
 import { type CarTrip, tripCompatible, fitsInCar, seatsLeftByLeg, goesThere, goesBack } from '@/lib/carTrip'
 import { apiFetch, isNetworkError, POLL_REQUEST, withTimeout } from '@/lib/net'
 import { useDict } from '@/hooks/useDict'
+import AttendeeGrid, { type AttendeeCard } from '@/components/events/AttendeeGrid'
 
 type Participant = {
   id: string
@@ -108,8 +109,13 @@ export default function AttendeeSection({
   const hasCarpoolData = drivers.length > 0
   const withoutCar = confirmed.filter(p => !p.bringsCar && p.carDriverParticipantId === null)
 
-  const hostNameOf = (p: Participant) =>
-    p.hostParticipantId ? participants.find(h => h.id === p.hostParticipantId)?.user?.name ?? '?' : null
+  const toCard = (p: Participant): AttendeeCard => ({
+    id: p.id,
+    name: pName(p),
+    tag: p.id === userParticipantId ? dict.you : null,
+    note: p.hostParticipantId ? `${dict.friendOf} ${participants.find(h => h.id === p.hostParticipantId)?.user?.name ?? '?'}` : null,
+    trip: hasCarpoolData && p.carTrip !== 'both' ? dict.trip[p.carTrip] : null,
+  })
 
   return (
     <div>
@@ -131,7 +137,7 @@ export default function AttendeeSection({
               friendParticipant={friendParticipant}
               isUpcoming={isUpcoming}
               isPending={isPending}
-              hostNameOf={hostNameOf}
+              toCard={toCard}
               onAssign={assign}
               onAssignFriend={assignFriend}
               dict={dict}
@@ -141,27 +147,12 @@ export default function AttendeeSection({
           {withoutCar.length > 0 && (
             <div className="border border-dashed border-stone-200 rounded-xl p-4">
               <p className="text-xs text-stone-400 font-medium uppercase tracking-wide mb-2">{dict.noCarAssigned}</p>
-              <div className="flex flex-wrap gap-1.5">
-                {withoutCar.map(p => (
-                  <span key={p.id} className="bg-stone-50 border border-stone-200 text-stone-700 text-sm px-3 py-1 rounded-full">
-                    {pName(p)}
-                    {p.hostParticipantId && <span className="text-stone-400"> ({dict.friendOf} {hostNameOf(p)})</span>}
-                    {p.carTrip !== 'both' && <span className="text-amber-600 text-xs"> · {dict.trip[p.carTrip]}</span>}
-                  </span>
-                ))}
-              </div>
+              <AttendeeGrid people={withoutCar.map(toCard)} variant="plain" />
             </div>
           )}
         </div>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {confirmed.map(p => (
-            <span key={p.id} className="bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm font-medium px-3 py-1.5 rounded-full">
-              {pName(p)}
-              {p.hostParticipantId && <span className="text-emerald-600 font-normal"> ({dict.friendOf} {hostNameOf(p)})</span>}
-            </span>
-          ))}
-        </div>
+        <AttendeeGrid people={confirmed.map(toCard)} />
       )}
 
       {(pendingCount > 0 || waitlistCount > 0) && (
@@ -184,7 +175,7 @@ function DriverCard({
   friendParticipant,
   isUpcoming,
   isPending,
-  hostNameOf,
+  toCard,
   onAssign,
   onAssignFriend,
   dict,
@@ -196,7 +187,7 @@ function DriverCard({
   friendParticipant: Participant | undefined
   isUpcoming: boolean
   isPending: boolean
-  hostNameOf: (p: Participant) => string | null
+  toCard: (p: Participant) => AttendeeCard
   onAssign: (driverParticipantId: string | null) => void
   onAssignFriend: (driverParticipantId: string | null) => void
   dict: AttendeeSectionDict
@@ -243,18 +234,6 @@ function DriverCard({
               <span className="text-xs bg-emerald-100 text-emerald-700 px-1.5 py-0.5 rounded-full font-medium">{dict.yourCar}</span>
             )}
           </div>
-          {passengers.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-2 pl-5">
-              {passengers.map(p => (
-                <span key={p.id} className="text-xs bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full flex items-center gap-1">
-                  <UserCheck size={10} />
-                  {pName(p)}
-                  {p.hostParticipantId && <span className="text-stone-400"> ({dict.friendOf} {hostNameOf(p)})</span>}
-                  <TripBadge trip={p.carTrip} dict={dict.trip} />
-                </span>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="flex flex-col items-end gap-2 shrink-0">
@@ -294,6 +273,11 @@ function DriverCard({
           )}
         </div>
       </div>
+      {passengers.length > 0 && (
+        <div className="mt-3 border-t border-stone-200 pt-3">
+          <AttendeeGrid people={passengers.map(toCard)} variant="plain" />
+        </div>
+      )}
     </div>
   )
 }

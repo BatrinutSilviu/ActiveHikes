@@ -4,7 +4,8 @@ import { authOptions } from '@/lib/auth'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import RoomJoinButton from '@/components/hikes/RoomJoinButton'
-import { ArrowLeft, UserCheck } from 'lucide-react'
+import AttendeeGrid from '@/components/events/AttendeeGrid'
+import { ArrowLeft } from 'lucide-react'
 import { getDictionary, hasLocale } from '@/lib/i18n'
 import { advanceEventStatuses } from '@/lib/autoAdvanceStatus'
 
@@ -50,7 +51,7 @@ export default async function HikeRoomsPage({ params }: { params: Promise<{ lang
   if (session?.user?.id) {
     userParticipation = await prisma.hikeParticipant.findUnique({
       where: { hikeId_userId: { hikeId: id, userId: session.user.id } },
-      select: { status: true, roomId: true, friend: { select: { id: true, roomId: true, friendName: true } } },
+      select: { id: true, status: true, roomId: true, friend: { select: { id: true, roomId: true, friendName: true } } },
     })
   }
 
@@ -77,7 +78,7 @@ export default async function HikeRoomsPage({ params }: { params: Promise<{ lang
             const isFriendFull = !isFriendCurrent && room.occupied + 1 > room.capacity
             return (
               <div key={room.id} className="bg-white border border-stone-100 rounded-xl p-4">
-                <div className="flex items-center justify-between mb-2 gap-3">
+                <div className="flex items-center justify-between mb-4 gap-3">
                   <span className="font-semibold text-stone-800">
                     {roomTypeLabels[room.type] ?? room.type} {room.label}
                   </span>
@@ -104,15 +105,12 @@ export default async function HikeRoomsPage({ params }: { params: Promise<{ lang
                 {room.occupants.length === 0 ? (
                   <p className="text-stone-400 text-sm">{dd.roomEmpty}</p>
                 ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {room.occupants.map(o => (
-                      <span key={o.id} className="flex items-center gap-1 text-xs bg-blue-50 border border-blue-100 text-blue-800 px-2.5 py-1 rounded-full">
-                        <UserCheck size={11} />
-                        {o.user?.name ?? o.friendName ?? '?'}
-                        {o.hostParticipantId && ` (${d.admin.roomsPage.friendOf} ${o.host?.user?.name ?? '?'})`}
-                      </span>
-                    ))}
-                  </div>
+                  <AttendeeGrid variant="plain" people={room.occupants.map(o => ({
+                    id: o.id,
+                    name: o.user?.name ?? o.friendName ?? '?',
+                    tag: o.id === userParticipation?.id ? dd.you : null,
+                    note: o.hostParticipantId ? `${dd.carpool.friendOf} ${o.host?.user?.name ?? '?'}` : null,
+                  }))} />
                 )}
               </div>
             )
